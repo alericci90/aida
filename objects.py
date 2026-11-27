@@ -14,7 +14,7 @@
 # Tagli ufficiali forniti dall'utente il 18/11/2026: 5 soglie sulla PD calibrata (pd_cal) -> 6 classi.
 # Ogni valore e' l'estremo superiore della classe (PD < soglia); l'ultima classe non ha tetto.
 # Il numero di classi e' len(LFI_CLASS_CUTS) + 1: cambiando la lista tutto il resto si adegua.
-MOCKUP_BUILD = "2026-11-27.1530"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1600"          # versione del mock-up: deve coincidere con app.py
 
 LFI_CLASS_CUTS = [0.006187781657340546, 0.015126294306543511, 0.03135440708411206, 0.051596325904445246,
                   0.08868207243027773]
@@ -229,6 +229,16 @@ CONTEXT_RATIOS = {
     "interest_coverage": dict(label="Interest coverage", family="Debt sustainability", fmt="multiple",
                               trend_good="up", formula="EBITDA / Financial expenses"),
 }
+# SCOMPOSIZIONE DEL NUMERATORE DI UN INDICATORE DEL MODELLO (solo lettura, il modello usa il totale)
+# Calcolata dalla dashboard sulle voci di financial_statements.items_eur: il json degli indicatori resta uguale per tutti.
+# total = voce del numeratore; parts = "di cui" (etichetta, voce); il residuo e' "Other"; denominator = voce del denominatore.
+# detail_missing: voce di dettaglio a 0 con totale > 0 = dettaglio non compilato (stessa regola di _fornitori in ratios.py).
+INDICATOR_BREAKDOWN = {
+    "clca": dict(total="short_term_debt", denominator="total_assets", other_label="Other",
+                 parts=[("Banks", "bank_debt_short"), ("Suppliers", "trade_payables_short")],
+                 detail_missing="trade_payables_short"),
+}
+
 # Stato di ciascun valore in lfi_output.json (financial_statements.context_ratios.<chiave>.status)
 CONTEXT_STATUS_TEXT = {"ebitda_not_positive": "n.s. (EBITDA ≤ 0)", "no_financial_charges": "No financial charges",
                        "not_available": "n/a"}

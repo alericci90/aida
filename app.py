@@ -27,7 +27,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 
 # CONTROLLO DEI FILE: tutti i moduli del mock-up devono essere della stessa versione (MOCKUP_BUILD). Se un file non e'
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
-MOCKUP_BUILD = "2026-11-27.1530"
+MOCKUP_BUILD = "2026-11-27.1600"
 _outdated = []
 for _m in ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng"):
     try:
@@ -41,7 +41,7 @@ if _outdated:
              f"latest version (build {MOCKUP_BUILD}) together with app.py.")
     st.stop()
 
-from functions import (class_badge, class_radar, class_scale, context_ratio_table, fmt_customer, fmt_eur, fmt_pct, fmt_value,
+from functions import (breakdown_text, class_badge, class_radar, class_scale, context_ratio_table, indicator_breakdown, fmt_customer, fmt_eur, fmt_pct, fmt_value,
                        genera_pdf_lfi, indicator_summary_table, score_trend_comment, sparkline, subindex_description,
                        trend_comment)
 from funzione_ai_azure_eng import lfi_ai_component
@@ -257,13 +257,20 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
             st.markdown(class_badge(c), unsafe_allow_html=True)
 
         with colB:
+            parts = indicator_breakdown(case, key)          # scomposizione del numeratore (solo clca), ultimo bilancio
+            breakdown = ""
+            if parts:
+                breakdown = (f'<div class="aida-ind-value">of which &nbsp; <b>{breakdown_text(parts)}</b></div>'
+                             + ('<div class="aida-ind-desc" style="margin-top:-.3rem;font-size:.8rem;">Supplier '
+                                'detail not reported in the financial statements: included in Other.</div>'
+                                if any(q is None for _, q in parts) else ""))
             st.markdown(
                 f'<div class="aida-ind-fam">Indicator</div>'
                 f'<div class="aida-ind-name">{ind["name"]}</div>'
                 f'<div class="aida-formula">{meta["formula"]}</div>'
                 f'<div class="aida-ind-value">Indicator value &nbsp; <b>{fmt_value(ind["value"], meta["fmt"])}</b></div> '
                 f'<div class="aida-ind-value">Segment median &nbsp; <b>{fmt_value(ind["cluster_median"], meta["fmt"])}</b>'
-                f'</div>'
+                f'</div>{breakdown}'
                 f'<div class="aida-ind-desc">'
                 f'{subindex_description(ind["sub_pd"], ind["sub_pd_cluster_mean"], meta["reading"])}</div>',
                 unsafe_allow_html=True

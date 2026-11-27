@@ -30,6 +30,7 @@ ITEMS = {  # chiave -> voce Cerved (migliaia di euro nel df)
     "long_term_debt": "03.02.03 Debiti Consolidati", "bank_debt_long": "03.02.04 Debiti Consolidati: di cui Verso Banche",
     "short_term_debt": "03.03.01 Debiti Entro Esercizio Successivo",
     "bank_debt_short": "03.03.02 Debiti Entro Esercizio Successivo: di cui Verso Banche",
+    "trade_payables_short": "03.03.03 Debiti Entro Esercizio Successivo: di Cui Verso Fornitori",
     "current_liabilities": "03.03.05 Totale Passivo a Breve Termine"}
 FAMILY = {"quick_ratio_aumento_estremo_lastbil": "dyn_liquidity", "liquidita_su_attivo_lastbil": "liquidity",
           "eta_azienda": "anagrafica", "asset_turnover_lastbil": "efficiency",

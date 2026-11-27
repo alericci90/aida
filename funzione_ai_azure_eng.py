@@ -18,7 +18,7 @@
 #      registrata in logs/ai_analyst.jsonl.
 #   7. Chiavi di session_state con prefisso "lfi_ai_".
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1530"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1600"          # versione del mock-up: deve coincidere con app.py
 
 import hashlib
 import html
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from functions import NA, fmt_context, fmt_customer, fmt_eur, fmt_pct, fmt_ratio, fmt_value, ordinal
+from functions import NA, breakdown_text, fmt_context, indicator_breakdown, fmt_customer, fmt_eur, fmt_pct, fmt_ratio, fmt_value, ordinal
 from lfi_engine import indicator_class, lfi_class, load_portfolio, statement_age_months
 from objects import (AREAS, BAND_LABELS, CLUSTER_LABELS, CONTEXT_RATIOS, CUSTOMER_FIELDS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS, LFI_CLASS_CUTS,
                      LFI_CLASSES_PROVISIONAL, MODEL_INFO, OVERRIDE_NEGATIVE_EQUITY)
@@ -36,7 +36,7 @@ from objects import (AREAS, BAND_LABELS, CLUSTER_LABELS, CONTEXT_RATIOS, CUSTOME
 MAX_TURNS = 12                  # turni domanda / risposta inviati all'LLM (i dati del caso restano sempre)
 MAX_QUESTION_CHARS = 1500
 LOG_PATH = Path(__file__).resolve().parent / "logs" / "ai_analyst.jsonl"
-PROMPT_VERSION = "lfi-2026-11-27a"
+PROMPT_VERSION = "lfi-2026-11-27b"
 
 
 # =====================================================
@@ -156,6 +156,12 @@ def build_case_block(case: dict, cls: dict, proposal: dict | None = None, custom
         trend = ("" if not hist else "; values on the three statements " + ", ".join(
             f"{y} {fmt_value(v, m['fmt'])}" for y, v in zip(years, hist["values"])))
         L.append(f"{m['label']}: {fmt_value(ind['value'], m['fmt'])}; {pos}{trend}")
+        if indicator_breakdown(case, k):                    # scomposizione del numeratore (il modello usa il totale)
+            L.append(f"  breakdown of the numerator as a share of total assets (descriptive only, the model uses the "
+                     f"total): " + "; ".join(f"{y} {breakdown_text(indicator_breakdown(case, k, j))}"
+                                              for j, y in enumerate(years))
+                     + (" (n/a = supplier detail not reported, included in Other)"
+                        if any(q is None for j in range(3) for _, q in indicator_breakdown(case, k, j)) else ""))
 
     L.append("")
     L.append("FINANCIAL STATEMENTS (EUR)")

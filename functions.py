@@ -7,14 +7,14 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1530"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1600"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
 import plotly.graph_objects as go
 
 from lfi_engine import class_color, indicator_class
-from objects import AREAS, BAND_LABELS, CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
+from objects import AREAS, BAND_LABELS, CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, INDICATOR_BREAKDOWN, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
 from style import chart_colors
 
 NA = "n/a"
@@ -196,6 +196,36 @@ def indicator_summary_table(case: dict) -> str:
     return ("<table class='lfi-table lfi-subtable'><thead><tr><th>Indicator · family</th><th>Sub-index PD</th>"
             "<th>Segment avg</th><th>Risk percentile</th><th>Class</th></tr></thead><tbody>" + "".join(rows)
             + "</tbody></table>")
+
+
+def indicator_breakdown(case: dict, key: str, j: int = -1):
+    """Scomposizione del numeratore di un indicatore (objects.INDICATOR_BREAKDOWN) per l'esercizio j, in quote del
+    denominatore: [(etichetta, quota | None)]. None se l'indicatore non ha scomposizione o mancano totale o
+    denominatore. Le quote sommano al valore dell'indicatore. Voci "di cui" mancanti = 0; se la voce di dettaglio
+    e' a 0 con totale > 0 il dettaglio non e' compilato: quota None ("n/a") e il residuo la comprende."""
+    spec = INDICATOR_BREAKDOWN.get(key)
+    if spec is None:
+        return None
+    fin = case["financials_eur"]
+    tot, den = fin[spec["total"]][j], fin[spec["denominator"]][j]
+    if _missing(tot) or _missing(den) or den == 0:
+        return None
+    out, used = [], 0.0
+    for label, item in spec["parts"]:
+        v = fin.get(item, [None] * 3)[j]
+        v = 0.0 if _missing(v) else v
+        if item == spec.get("detail_missing") and v == 0 and tot > 0:
+            out.append((label, None))
+            continue
+        out.append((label, v / den))
+        used += v
+    out.append((spec["other_label"], (tot - used) / den))
+    return out
+
+
+def breakdown_text(parts) -> str:
+    """'Banks 11.9% · Suppliers n/a · Other 30.6%'."""
+    return " · ".join(f"{lab} {fmt_pct(q, 1)}" for lab, q in parts)
 
 
 def context_ratio_table(case: dict, neg_color: str) -> str:

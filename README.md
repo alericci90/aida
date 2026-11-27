@@ -112,3 +112,11 @@ per interest_coverage calcolata solo sulle pratiche con oneri finanziari > 0 (co
 1e4). Casi non significativi: nfp_su_ebitda con EBITDA <= 0 -> "n.s. (EBITDA ≤ 0)"; interest_coverage con oneri
 finanziari nulli o mancanti -> "No financial charges"; valore mancante -> "n/a". La card "Bank Debt" e' la somma dei
 debiti verso banche entro e oltre 12 mesi (voce `bank_debt` in `items_eur`).
+
+## Scomposizione del numeratore di "Short-term debt on assets" (clca)
+
+Nella riga dell'indicatore, sotto valore e mediana: "of which Banks · Suppliers · Other" in quote dell'attivo
+dell'ultimo bilancio (sommano al valore dell'indicatore). Il json degli indicatori non cambia: la dashboard la calcola da
+`items_eur` (`short_term_debt`, `bank_debt_short`, `trade_payables_short` = voce Cerved 03.03.03, `total_assets`),
+configurazione in `objects.INDICATOR_BREAKDOWN`. Fornitori a 0 con debiti a breve > 0 = dettaglio non compilato
+(regola `_fornitori` di ratios.py): "n/a" e la quota finisce in Other. Solo descrittiva: il modello usa il totale.
