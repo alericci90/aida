@@ -284,11 +284,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -317,11 +312,6 @@
        0.190442,
        0.007858,
        0.210128
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -349,11 +339,6 @@
        0.002731,
        0.0,
        0.073062
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -381,11 +366,6 @@
        0.092135,
        0.102465,
        0.090367
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -413,11 +393,6 @@
        0.746269,
        0.763328,
        1.005675
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -445,11 +420,6 @@
        -0.15295,
        0.188491,
        0.259407
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -477,11 +447,6 @@
        0.080337,
        0.061218,
        0.187398
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -509,11 +474,6 @@
        0.484772,
        0.403398,
        0.377399
-      ],
-      "source": [
-       "model",
-       "simulated",
-       "model"
       ]
      }
     },
@@ -541,11 +501,6 @@
        0.339265,
        0.34792,
        0.420547
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -573,11 +528,6 @@
        -0.129435,
        -0.068599,
        0.05886
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -605,11 +555,6 @@
        -0.097843,
        0.055385,
        0.425474
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -629,14 +574,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet",
-    "indicators.indicator_7.history (2022)"
-   ]
+   }
   },
   {
    "case_id": "LFI-02",
@@ -847,11 +785,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -880,11 +813,6 @@
        0.309437,
        0.207879,
        0.216243
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -912,11 +840,6 @@
        0.382332,
        0.188992,
        0.072954
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -944,11 +867,6 @@
        0.094367,
        0.101212,
        0.079721
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -976,11 +894,6 @@
        1.929773,
        1.770909,
        1.5715
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1008,11 +921,6 @@
        -0.92661,
        -0.501546,
        -0.358273
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1040,11 +948,6 @@
        0.239501,
        0.123746,
        0.088973
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1072,11 +975,6 @@
        0.294118,
        0.299652,
        0.328814
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1104,11 +1002,6 @@
        0.435991,
        0.309697,
        0.296462
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1136,11 +1029,6 @@
        0.364271,
        0.207023,
        0.216364
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1168,11 +1056,6 @@
        0.300868,
        -0.123673,
        -0.165221
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1192,13 +1075,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet"
-   ]
+   }
   },
   {
    "case_id": "LFI-03",
@@ -1409,11 +1286,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -1442,11 +1314,6 @@
        0.065522,
        0.154871,
        0.216558
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1474,11 +1341,6 @@
        0.116161,
        0.0,
        0.083156
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1506,11 +1368,6 @@
        0.024853,
        0.029697,
        0.028105
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1538,11 +1395,6 @@
        2.466787,
        2.634749,
        2.608061
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1570,11 +1422,6 @@
        -0.826719,
        0.080807,
        0.141274
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1602,11 +1449,6 @@
        0.490396,
        0.607825,
        0.366249
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1634,11 +1476,6 @@
        0.540541,
        0.92,
        0.379217
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1666,11 +1503,6 @@
        0.68911,
        0.783236,
        0.755338
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -1698,11 +1530,6 @@
        1.295643,
        0.628107,
        0.273938
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1730,11 +1557,6 @@
        -0.030575,
        -0.052079,
        0.116088
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -1754,13 +1576,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet"
-   ]
+   }
   },
   {
    "case_id": "LFI-04",
@@ -1971,11 +1787,6 @@
       true,
       true,
       true
-     ],
-     "source": [
-      "model",
-      "simulated",
-      "model"
      ]
     }
    },
@@ -2004,11 +1815,6 @@
        0.032178,
        0.015707,
        0.024793
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2036,11 +1842,6 @@
        0.0,
        0.198589,
        0.028071
-      ],
-      "source": [
-       "earlier",
-       "computed",
-       "model"
       ]
      }
     },
@@ -2068,11 +1869,6 @@
        0.037129,
        0.041885,
        0.049587
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2100,11 +1896,6 @@
        0.299505,
        0.34555,
        0.38843
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2132,11 +1923,6 @@
        0.040336,
        -0.188824,
        0.088925
-      ],
-      "source": [
-       "earlier",
-       "simulated",
-       "model"
       ]
      }
     },
@@ -2164,11 +1950,6 @@
        0.500722,
        0.01109,
        0.076269
-      ],
-      "source": [
-       "earlier",
-       "simulated",
-       "model"
       ]
      }
     },
@@ -2196,11 +1977,6 @@
        0.142857,
        0.25,
        0.222222
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2228,11 +2004,6 @@
        0.938119,
        0.769634,
        0.719008
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2260,11 +2031,6 @@
        0.177843,
        -0.054455,
        -0.049738
-      ],
-      "source": [
-       "earlier",
-       "computed",
-       "model"
       ]
      }
     },
@@ -2292,11 +2058,6 @@
        0.000212,
        0.032891,
        0.010221
-      ],
-      "source": [
-       "earlier",
-       "simulated",
-       "model"
       ]
      }
     },
@@ -2316,17 +2077,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet",
-    "lfi.history (2022)",
-    "indicators.indicator_5.history (2022)",
-    "indicators.indicator_6.history (2022)",
-    "indicators.indicator_10.history (2022)"
-   ]
+   }
   },
   {
    "case_id": "LFI-05",
@@ -2537,11 +2288,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -2570,11 +2316,6 @@
        0.145648,
        0.037312,
        0.129786
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2602,11 +2343,6 @@
        0.20902,
        0.228507,
        0.0
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -2634,11 +2370,6 @@
        0.004031,
        0.00327,
        0.005251
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2666,11 +2397,6 @@
        2.022944,
        1.367688,
        1.283771
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2698,11 +2424,6 @@
        1.197762,
        0.208478,
        -0.739173
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -2730,11 +2451,6 @@
        0.952954,
        0.687841,
        0.338214
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -2762,11 +2478,6 @@
        0.296474,
        0.316304,
        0.347157
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2794,11 +2505,6 @@
        0.621657,
        0.597731,
        0.529427
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -2826,11 +2532,6 @@
        0.535102,
        1.725603,
        0.175156
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -2858,11 +2559,6 @@
        0.168367,
        -0.052557,
        -0.106736
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -2882,13 +2578,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet"
-   ]
+   }
   },
   {
    "case_id": "LFI-06",
@@ -3099,11 +2789,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -3132,11 +2817,6 @@
        0.185629,
        0.183658,
        0.18118
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3164,11 +2844,6 @@
        0.0,
        0.0,
        0.211829
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3196,11 +2871,6 @@
        0.013772,
        0.020623,
        0.034832
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3228,11 +2898,6 @@
        0.849701,
        1.164591,
        1.625162
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3260,11 +2925,6 @@
        -1.705855,
        0.078671,
        0.775462
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3292,11 +2952,6 @@
        0.239918,
        0.448901,
        0.693446
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3324,11 +2979,6 @@
        0.480392,
        0.328257,
        0.643275
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3356,11 +3006,6 @@
        0.34012,
        0.432296,
        0.22745
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3388,11 +3033,6 @@
        0.205776,
        0.538922,
        0.496887
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3420,11 +3060,6 @@
        -0.019254,
        0.23053,
        0.136785
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3444,13 +3079,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet"
-   ]
+   }
   },
   {
    "case_id": "LFI-07",
@@ -3661,11 +3290,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -3694,11 +3318,6 @@
        0.045455,
        0.003546,
        0.044321
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3726,11 +3345,6 @@
        0.0,
        0.0,
        0.104527
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3758,11 +3372,6 @@
        0.0,
        0.003546,
        0.00277
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3790,11 +3399,6 @@
        1.011364,
        0.822695,
        0.623269
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3822,11 +3426,6 @@
        0.083827,
        0.387211,
        -0.388095
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3854,11 +3453,6 @@
        0.261272,
        0.360068,
        0.138735
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3886,11 +3480,6 @@
        0.041667,
        0.269231,
        0.375
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3918,11 +3507,6 @@
        0.602273,
        0.815603,
        0.739612
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -3950,11 +3534,6 @@
        -0.290323,
        0.602273,
        0.280142
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -3982,11 +3561,6 @@
        0.013175,
        0.147192,
        -0.01171
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4006,13 +3580,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet"
-   ]
+   }
   },
   {
    "case_id": "LFI-08",
@@ -4223,11 +3791,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "simulated",
-      "model",
-      "model"
      ]
     }
    },
@@ -4256,11 +3819,6 @@
        0.148052,
        0.108225,
        0.014085
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4288,11 +3846,6 @@
        1.43094,
        0.143858,
        1.428761
-      ],
-      "source": [
-       "simulated",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4320,11 +3873,6 @@
        0.015584,
        0.02381,
        0.030181
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4352,11 +3900,6 @@
        1.161039,
        1.290043,
        1.118712
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4384,11 +3927,6 @@
        0.289352,
        0.118222,
        -0.042327
-      ],
-      "source": [
-       "simulated",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4416,11 +3954,6 @@
        0.247517,
        0.27768,
        0.144684
-      ],
-      "source": [
-       "simulated",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4448,11 +3981,6 @@
        0.423077,
        0.346939,
        null
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4480,11 +4008,6 @@
        0.67013,
        0.664502,
        0.299799
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4512,11 +4035,6 @@
        0.245073,
        0.2,
        0.075758
-      ],
-      "source": [
-       "simulated",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4544,11 +4062,6 @@
        0.016167,
        -0.057482,
        -0.059557
-      ],
-      "source": [
-       "simulated",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4568,19 +4081,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet",
-    "lfi.history (2021)",
-    "indicators.indicator_2.history (2021)",
-    "indicators.indicator_5.history (2021)",
-    "indicators.indicator_6.history (2021)",
-    "indicators.indicator_9.history (2021)",
-    "indicators.indicator_10.history (2021)"
-   ]
+   }
   },
   {
    "case_id": "LFI-09",
@@ -4791,11 +4292,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -4824,11 +4320,6 @@
        0.044239,
        0.041013,
        0.020819
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4856,11 +4347,6 @@
        0.105438,
        0.0,
        0.039851
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4888,11 +4374,6 @@
        0.036008,
        0.0,
        0.0
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4920,11 +4401,6 @@
        1.759259,
        1.415561,
        1.499664
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -4952,11 +4428,6 @@
        0.275168,
        -0.361418,
        -0.259595
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -4984,11 +4455,6 @@
        0.441413,
        0.316306,
        0.162009
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5016,11 +4482,6 @@
        0.133333,
        0.823529,
        0.769231
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -5048,11 +4509,6 @@
        0.410494,
        0.849216,
        0.825386
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -5080,11 +4536,6 @@
        0.398561,
        0.705761,
        -0.10193
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5112,11 +4563,6 @@
        0.216695,
        -0.012973,
        -0.16085
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5136,13 +4582,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet"
-   ]
+   }
   },
   {
    "case_id": "LFI-10",
@@ -5353,11 +4793,6 @@
       false,
       false,
       false
-     ],
-     "source": [
-      "model",
-      "model",
-      "model"
      ]
     }
    },
@@ -5386,11 +4821,6 @@
        0.185,
        0.057637,
        0.021053
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -5418,11 +4848,6 @@
        0.0,
        0.014315,
        0.388218
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5450,11 +4875,6 @@
        0.005,
        0.008646,
        0.007895
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -5482,11 +4902,6 @@
        2.0025,
        1.501441,
        0.757895
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -5514,11 +4929,6 @@
        0.637115,
        -0.495463,
        -1.244605
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5546,11 +4956,6 @@
        0.550822,
        0.213987,
        0.478618
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5578,11 +4983,6 @@
        0.266667,
        0.26087,
        0.27027
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -5610,11 +5010,6 @@
        0.8675,
        0.795389,
        0.639474
-      ],
-      "source": [
-       "model",
-       "model",
-       "model"
       ]
      }
     },
@@ -5642,11 +5037,6 @@
        0.23839,
        -0.1325,
        0.095101
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5674,11 +5064,6 @@
        0.155962,
        -0.012286,
        -0.185921
-      ],
-      "source": [
-       "earlier",
-       "earlier",
-       "model"
       ]
      }
     },
@@ -5698,13 +5083,7 @@
      },
      "history": null
     }
-   },
-   "simulated_fields": [
-    "company.name",
-    "company.tax_code",
-    "relationship",
-    "fleet"
-   ]
+   }
   }
  ]
 }

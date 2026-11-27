@@ -218,7 +218,6 @@ NAMES = {"industria_higher": ["Officine Valdorba S.p.A."], "finance": ["Servizi 
          "rac": ["Autoservizi Castrivo S.r.l."]}
 PAST_DUE_SHARE = {1: (0.0, 0.0), 2: (0.0, 0.0), 3: (0.0, 0.01), 4: (0.02, 0.05), 5: (0.06, 0.12), 6: (0.15, 0.30)}
 PAST_DUE_BAND = {1: "No past due", 2: "No past due", 3: "1-30 days", 4: "1-30 days", 5: "31-60 days", 6: "61-90 days"}
-Path(OUT).parent.joinpath("payline").mkdir(exist_ok=True)
 
 
 def add_months(ym: str, k: int, day: int = 1) -> str:
@@ -309,7 +308,6 @@ for n, c in enumerate(cases, 1):
                                             f"({req} vehicle{'s' if req > 1 else ''}) = € {monthly_cur + fee_new:,.0f}"),
                      "monthly_current": monthly_cur, "monthly_new": fee_new,
                      "claims": claims, "services": services, "buyback": buyback}}
-    json.dump(pay, open(Path(OUT).parent / "payline" / f"{c['case_id']}.json", "w"), indent=2)
     c["customer"] = pay          # stessi dati anche dentro cases.json: per il mock-up basta un solo file di dati
     c["name"] = name
     # PD sui bilanci precedenti: REALE (pratica precedente della stessa azienda) se c'e', altrimenti SIMULATA come
@@ -338,10 +336,78 @@ portfolio = dict(
     dr_observed=f(df.loc[df["oss_12m"] == 1, "def_tot"].mean()),      # livello medio dei sottoindici di famiglia
     subindex_range={FAMILY[c]: [f(df[f"subscore_fam_{FAMILY[c]}_pd"].min()), f(df[f"subscore_fam_{FAMILY[c]}_pd"].max())]
                     for c in CORE})
-json.dump(cases, open(f"{OUT}/cases.json", "w"), indent=1)
-json.dump(portfolio, open(f"{OUT}/portfolio.json", "w"), indent=1)
-for c in cases:
+# ---------------------------------------------------------------------------------------------------------------
+# JSON DI OUTPUT (schema lfi-output/2): un solo file con tutto cio' che la dashboard mostra.
+# Gli indicatori sono numerati (indicator_1 ... indicator_11); ognuno porta name (etichetta) e key (nome della
+# variabile del modello), cosi' l'output non dipende dai nomi tecnici e la chiave richiama il valore del modello.
+# Struttura documentata in README.md. Nessun marcatore di simulazione nel file: e' scritto come l'output reale
+# di produzione; cosa e' simulato nel mock-up e' documentato nel README.
+# ---------------------------------------------------------------------------------------------------------------
+from objects import DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
+
+ORDER = DISPLAY_INDICATORS + [k for k in IND_META if k not in DISPLAY_INDICATORS]   # i 10 mostrati, poi l'eta'
+IND_CLASS = lambda p: bisect_right(IND_CLASS_CUTS_PCT, p) + 1
+LFI_CLASS = lambda p: bisect_right(LFI_CLASS_CUTS, p) + 1
+
+
+def to_output(c: dict) -> dict:
+    lfi, cust, ih = c["lfi"], c["customer"], c["indicator_history"]
+    cls_pd = LFI_CLASS(lfi["pd"])
+    final = len(LFI_CLASS_CUTS) + 1 if lfi["negative_equity"] else cls_pd
+    hist = c["lfi_history"]
+    hist_cls = [len(LFI_CLASS_CUTS) + 1 if ne else LFI_CLASS(p) for p, ne in zip(hist["pd"], hist["negative_equity"])]
+    indicators = {}
+    for i, k in enumerate(ORDER, 1):
+        ind, m = c["indicators"][k], IND_META[k]
+        h = ih.get(k)
+        indicators[f"indicator_{i}"] = {
+            "name": m["label"], "key": k, "family": m["family_label"], "shown_in_dashboard": k in DISPLAY_INDICATORS,
+            "value": ind["value"], "segment_median": ind["cluster_median"],
+            "portfolio_percentile": ind["portfolio_pct"],
+            "sub_index": {"pd": ind["sub_pd"], "segment_mean_pd": ind["sub_pd_cluster_mean"],
+                          "risk_percentile": ind["sub_pct"], "class": IND_CLASS(ind["sub_pct"])},
+            "history": ({"years": c["years"], "values": h["values"]} if h else None)}
+    comp = cust["company"]
+    return {
+        "case_id": c["case_id"],
+        "application": {"scoring_month": c["scoring_month"], "customer_type": c["customer_type"], "note": c["note"]},
+        "company": {"name": comp["name"], "tax_code": comp["tax_code"], "id_bp": comp["id_bp"],
+                    "ateco_code": comp["ateco"], "ateco_division": c["ateco_2dgt"], "sector": c["sector"],
+                    "size_class": c["size_class"], "segment": {"key": c["cluster"], "label": comp["cluster"]},
+                    "age_years": c["indicators"]["eta_azienda"]["value"]},
+        "relationship": cust["relationship"],
+        "fleet": cust["fleet"],
+        "financial_statements": {
+            "years": c["years"], "items_eur": c["financials_eur"],
+            "ratios": {k: c["ratio_history"][k] for k in ("equity_ratio", "quick_ratio", "ebitda_su_attivo")}},
+        "lfi": {
+            "pd": lfi["pd"], "pd_band_90": {"low": lfi["pd_low"], "high": lfi["pd_high"]},
+            "class": {"from_pd": cls_pd, "final": final, "n_classes": len(LFI_CLASS_CUTS) + 1,
+                      "override": "negative_equity" if final != cls_pd else None},
+            "negative_equity": lfi["negative_equity"], "missing_indicators": lfi["n_missing_core"],
+            "segment": {"pd_mean": lfi["cluster_pd_mean"], "pd_percentile": lfi["pd_pct_cluster"]},
+            "portfolio": {"pd_percentile": lfi["pd_pct_portfolio"]},
+            "history": {"years": hist["years"], "pd": hist["pd"], "class": hist_cls,
+                        "negative_equity": hist["negative_equity"]}},
+        "indicators": indicators,
+    }
+
+
+output = {
+    "schema_version": "lfi-output/2",
+    "generated_from": "df_out_v1_runO_solocore.parquet",
+    "model": {"name": MODEL_INFO["name"], "version": MODEL_INFO["version"],
+              "lfi_class_cuts_pd": LFI_CLASS_CUTS, "indicator_class_cuts_percentile": IND_CLASS_CUTS_PCT,
+              "override": "negative equity -> highest class"},
+    "portfolio": {
+        "n_applications": portfolio["n_applications"], "pd_mean": portfolio["pd_mean_all"],
+        "observed_default_rate": portfolio["dr_observed"],
+        "segments": {k: {"label": CLUSTER_LABELS.get(k, k), "n_applications": v["n"], "pd_mean": v["pd_mean"],
+                         "pd_median": portfolio["cluster_pd_median"][k]} for k, v in portfolio["clusters"].items()}},
+    "cases": [to_output(c) for c in cases],
+}
+json.dump(output, open(f"{OUT}/lfi_output.json", "w"), indent=1, ensure_ascii=False)
+for c in output["cases"]:
     l = c["lfi"]
-    print(c["case_id"], c["cluster"], c["years"][-1], "classe", bisect_right(LFI_CLASS_CUTS, l["pd"]) + 1, f"PD {l['pd']:.4%} [{l['pd_low']:.4%}-{l['pd_high']:.4%}] dec {l['model_decile']}",
-          f"cluster {l['cluster_pd_mean']:.4%}", c["note"], f"rev {c['financials_eur']['revenue'][-1]:,.0f}")
-print(json.dumps(portfolio)[:600])
+    print(c["case_id"], c["company"]["segment"]["key"], "classe", l["class"]["final"], f"PD {l['pd']:.4%}",
+          c["company"]["name"])

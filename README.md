@@ -64,7 +64,7 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
         "negative_equity", "missing_indicators",
         "segment": {"pd_mean", "pd_percentile"},
         "portfolio": {"pd_percentile"},
-        "history": {"years", "pd", "class", "negative_equity", "source"}
+        "history": {"years", "pd", "class", "negative_equity"}
       },
       "indicators": {
         "indicator_1": {
@@ -74,12 +74,11 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
           "shown_in_dashboard": true,
           "value", "segment_median", "portfolio_percentile",
           "sub_index": {"pd", "segment_mean_pd", "risk_percentile", "class"},
-          "history": {"years", "values", "source"}
+          "history": {"years", "values"}
         },
         ...
         "indicator_11": {"name": "Company age", "key": "eta_azienda", "shown_in_dashboard": false, ...}
-      },
-      "simulated_fields": ["company.name", "company.tax_code", "relationship", "fleet", ...]
+      }
     }
   ]
 }
@@ -87,11 +86,10 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
 
 - **Indicatori numerati**: `indicator_1` … `indicator_10` sono i 10 indicatori di bilancio mostrati nella dashboard, nell'ordine della pagina; `indicator_11` e' l'eta' dell'azienda (nel modello, non mostrata tra gli indicatori). `name` e' l'etichetta mostrata, `key` e' il nome della variabile del modello e richiama il valore calcolato e i metadati in `objects.INDICATORS`.
 - **Unita'**: PD, quote e percentuali come frazioni (0.0215 = 2.15%); percentili 0-100; importi in euro; date `AAAA-MM-GG`.
-- **`source`** di ogni valore storico: `model` (output del modello), `earlier` (pratica precedente della stessa azienda), `computed` (ricalcolato dalle voci di bilancio), `simulated`.
 - **`sub_index`**: PD della sola famiglia dell'indicatore; `risk_percentile` = quota del portafoglio con sottoindice piu' basso; `class` 1-5 dai tagli `indicator_class_cuts_percentile`.
 
 ## Dati reali e dati simulati
 - **Dal parquet del modello (reali)**: voci di bilancio, 11 indicatori, PD calibrata e banda, sottoindici di famiglia, confronti con il segmento e con il portafoglio, settore, dimensione, eta' dell'azienda, id_bp e codice ATECO.
-- **Simulati da `tools/build_cases.py` (realistici, non reali; seed fisso)**: nome e partita IVA (codice ufficio 999, inesistente); rapporti con Leasys e flotta, coerenti con la classe LFI, il tipo di cliente e l'eta' dell'azienda. Elenco per caso in `simulated_fields`.
+- **Simulati da `tools/build_cases.py` (realistici, non reali; seed fisso)**: nome e partita IVA (codice ufficio 999, inesistente); rapporti con Leasys e flotta, coerenti con la classe LFI, il tipo di cliente e l'eta' dell'azienda. Il json non contiene marcatori di simulazione: e' scritto come l'output reale di produzione.
 - **Trend a 3 anni dello score integrato**: PD del modello sulle pratiche precedenti della stessa azienda: reale per 28 punti su 30, 2 simulati.
 - **Grafici a 3 anni degli indicatori**: mostrano l'indicatore stesso. Sui 10 casi 191 valori su 200 sono reali (2 ricalcolati dalle voci di bilancio), 9 simulati.

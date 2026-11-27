@@ -12,7 +12,7 @@
 #  Indicatori: nel json sono "indicator_1" ... "indicator_11", ognuno con
 #  name (etichetta), key (variabile del modello, es. "liquidita_su_attivo"),
 #  value, segment_median, sub_index {pd, segment_mean_pd, risk_percentile,
-#  class} e history {years, values, source}. Internamente sono indicizzati
+#  class} e history {years, values}. Internamente sono indicizzati
 #  per key, che richiama i metadati in objects.INDICATORS.
 # ============================================================================
 MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
@@ -51,7 +51,7 @@ def _to_internal(c: dict) -> dict:
                              sub_pd=sub["pd"], sub_pd_cluster_mean=sub["segment_mean_pd"],
                              sub_pct=sub["risk_percentile"], sub_class=sub["class"])
         if ind.get("history"):
-            indicator_history[k] = dict(values=ind["history"]["values"], source=ind["history"]["source"])
+            indicator_history[k] = dict(values=ind["history"]["values"])
     h = lfi["history"]
     return dict(
         case_id=c["case_id"], note=app_.get("note", ""), scoring_month=app_["scoring_month"],
@@ -62,12 +62,11 @@ def _to_internal(c: dict) -> dict:
                  cluster_pd_mean=lfi["segment"]["pd_mean"], pd_pct_cluster=lfi["segment"]["pd_percentile"],
                  pd_pct_portfolio=lfi["portfolio"]["pd_percentile"], n_missing_core=lfi["missing_indicators"],
                  negative_equity=lfi["negative_equity"], lfi_class=lfi["class"]),
-        lfi_history=dict(years=h["years"], pd=h["pd"], negative_equity=h["negative_equity"], source=h["source"]),
+        lfi_history=dict(years=h["years"], pd=h["pd"], negative_equity=h["negative_equity"]),
         indicators=indicators, indicator_history=indicator_history,
         customer=dict(company={"name": comp["name"], "tax_code": comp["tax_code"], "id_bp": comp["id_bp"],
                                "ateco": comp["ateco_code"], "cluster": comp["segment"]["label"]},
                       relationship=c["relationship"], fleet=c["fleet"]),
-        simulated_fields=c.get("simulated_fields", []),
     )
 
 
