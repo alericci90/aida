@@ -7,7 +7,7 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-18.1340"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
@@ -177,7 +177,7 @@ def indicator_summary_table(case: dict) -> str:
         c = indicator_class(ind["sub_pct"])
         pct = ind["sub_pct"]
         rows.append(
-            f"<tr><td>{m['label']}<div class='ind'>{m['family_label']} · value {fmt_value(ind['value'], m['fmt'])}"
+            f"<tr><td>{ind['name']}<div class='ind'>{ind['family_name']} · value {fmt_value(ind['value'], m['fmt'])}"
             f"</div></td>"
             f"<td class='num'>{fmt_pct(ind['sub_pd'])}</td><td class='num dim'>{fmt_pct(ind['sub_pd_cluster_mean'])}</td>"
             f"<td class='bar'><div class='track'>{cuts}<div class='mark' style='left:{pct:.0f}%;"

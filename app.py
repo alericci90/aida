@@ -12,7 +12,7 @@
 #  dell'azienda resta nel modello, non tra gli indicatori). Accanto al radar, la tabella sintetica dei
 #  sottoindici di famiglia.
 #
-#  I risultati sono letti da lfi_engine (repository_lfi/cases.json): in questo
+#  I risultati sono letti da lfi_engine (repository_lfi/lfi_output.json): in questo
 #  mock-up non c'e' il motore di scoring, quindi "Upload Excel" e "Manual
 #  Entry" restano nel menu ma non calcolano.
 # ============================================================================
@@ -27,7 +27,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 
 # CONTROLLO DEI FILE: tutti i moduli del mock-up devono essere della stessa versione (MOCKUP_BUILD). Se un file non e'
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
-MOCKUP_BUILD = "2026-11-18.1340"
+MOCKUP_BUILD = "2026-11-27.1100"
 _outdated = []
 for _m in ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng"):
     try:
@@ -72,7 +72,7 @@ st.markdown(
 
 
 def _cases() -> dict:
-    return load_cases()          # nessuna cache: dopo un aggiornamento di cases.json i dati nuovi sono subito visibili
+    return load_cases()          # nessuna cache: dopo un aggiornamento di lfi_output.json i dati nuovi sono subito visibili
 
 
 def _portfolio() -> dict:
@@ -112,15 +112,13 @@ if "submitted" not in st.session_state:
 if "selected_company" not in st.session_state:
     st.session_state.selected_company = None
 
-cases = _cases()
-portfolio = _portfolio()
-
-# controllo di versione dei dati: se repository_lfi/cases.json non e' aggiornato lo si dice, invece di andare in errore
-REQUIRED_CASE_KEYS = ["lfi", "indicators", "financials_eur", "lfi_history", "indicator_history", "customer"]
-_old = sorted({k for c in cases.values() for k in REQUIRED_CASE_KEYS if k not in c})
-if _old:
-    st.error(f"repository_lfi/cases.json is an older version (missing: {', '.join(_old)}). Replace it with the latest "
-             f"file in the folder repository_lfi of the app ({APP_DIR / 'repository_lfi' / 'cases.json'}).")
+try:
+    cases = _cases()
+    portfolio = _portfolio()
+except (FileNotFoundError, ValueError, KeyError) as e:      # file mancante, schema diverso o campo mancante
+    st.error(f"The model output repository_lfi/lfi_output.json cannot be read ({type(e).__name__}: {e}). "
+             "Replace it with the latest file.")
+    st.stop()
 
 if st.session_state.modalita != "Companies DB":
     st.session_state.submitted = False
@@ -146,8 +144,8 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
     cls = lfi_class(lfi["pd"], lfi["negative_equity"])
     customer = load_customer(case)
     if not customer:
-        st.warning("Customer data not available for this company: repository_lfi/cases.json is an older version "
-                   "(no 'customer' field). Replace it with the latest file.")
+        st.warning("Customer data not available for this company: repository_lfi/lfi_output.json has no data in "
+                   "company / relationship / fleet for this case.")
 
     # ----- CUSTOMER DATA (stesse card del template) -----
     st.divider()
@@ -250,7 +248,7 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
         with colB:
             st.markdown(
                 f'<div class="aida-ind-fam">Indicator</div>'
-                f'<div class="aida-ind-name">{meta["label"]}</div>'
+                f'<div class="aida-ind-name">{ind["name"]}</div>'
                 f'<div class="aida-formula">{meta["formula"]}</div>'
                 f'<div class="aida-ind-value">Indicator value &nbsp; <b>{fmt_value(ind["value"], meta["fmt"])}</b></div> '
                 f'<div class="aida-ind-value">Segment median &nbsp; <b>{fmt_value(ind["cluster_median"], meta["fmt"])}</b>'
@@ -264,7 +262,7 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
         with colC:
             series_key, series_label, series_fmt = meta["history"]
             hist_ = case.get("indicator_history", {}).get(series_key)
-            if hist_ is None:                                       # cases.json vecchio: niente grafico, nessun errore
+            if hist_ is None:                                       # indicatore senza storico: niente grafico
                 st.divider()
                 continue
             series = hist_["values"]                                # l'indicatore stesso sui tre bilanci

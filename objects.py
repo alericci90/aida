@@ -14,7 +14,7 @@
 # Tagli ufficiali forniti dall'utente il 18/11/2026: 5 soglie sulla PD calibrata (pd_cal) -> 6 classi.
 # Ogni valore e' l'estremo superiore della classe (PD < soglia); l'ultima classe non ha tetto.
 # Il numero di classi e' len(LFI_CLASS_CUTS) + 1: cambiando la lista tutto il resto si adegua.
-MOCKUP_BUILD = "2026-11-18.1340"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
 
 LFI_CLASS_CUTS = [0.006187781657340546, 0.015126294306543511, 0.03135440708411206, 0.051596325904445246,
                   0.08868207243027773]
@@ -203,7 +203,7 @@ FINANCIAL_CARDS = [
     ("revenue", "Revenues"), ("ebitda", "EBITDA"), ("pre_tax_result", "Pre-tax Result"), ("taxes", "Taxes"),
 ]
 
-# Card "Customer Data": tre gruppi, in quest'ordine. (gruppo, chiave nel file payline/<case_id>.json, etichetta, formato)
+# Card "Customer Data": tre gruppi, in quest'ordine. (gruppo, chiave nelle sezioni company / relationship / fleet di lfi_output.json, etichetta, formato)
 # formato: eur | int | date | text. Nel mock-up i valori sono simulati da tools/build_cases.py.
 CUSTOMER_FIELDS = [
     ("Company details", "name", "Company name", "text"),

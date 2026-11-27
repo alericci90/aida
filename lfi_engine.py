@@ -1,40 +1,21 @@
 # %% lfi_engine
 # ============================================================================
-#  AIDA · LEASYS FINANCIAL INDEX — ACCESSO AI RISULTATI DEL MODELLO
+#  AIDA · LEASYS FINANCIAL INDEX — LETTURA DELL'OUTPUT DEL MODELLO
 # ----------------------------------------------------------------------------
-#  MOCK-UP: i risultati non sono calcolati qui. Sono letti da
-#  repository_lfi/cases.json, estratto dal df_out del Run O solocore con
-#  tools/build_cases.py (10 pratiche reali, senza dati identificativi).
-#  Quando ci sara' il motore di produzione basta che load_cases() / get_case()
-#  restituiscano lo stesso dizionario: app.py e l'AI Analyst non cambiano.
+#  Unico file di dati: repository_lfi/lfi_output.json (schema "lfi-output/2",
+#  descritto in README.md). Nel mock-up e' prodotto da tools/build_cases.py
+#  dal df_out del Run O solocore; in produzione lo scrivera' il motore di
+#  scoring con la stessa struttura. Questo e' l'UNICO modulo che legge il
+#  json: lo traduce nel dizionario interno usato da app.py, functions.py e
+#  dall'AI Analyst, che quindi non dipendono dalla forma del file.
 #
-#  Struttura di un caso (vedi tools/build_cases.py):
-#    case_id, note, scoring_month, sector, ateco_2dgt, size_class, cluster,
-#    customer_type, years [t-2, t-1, t],
-#    financials_eur {voce: [t-2, t-1, t]}            importi in euro
-#    ratio_history  {indice: [t-2, t-1, t]}
-#    lfi {pd, pd_low, pd_high, pd_model, xb, xb_cluster_mean, cluster_pd_mean,
-#         model_decile, pd_pct_portfolio, pd_pct_cluster, n_missing_core,
-#         negative_equity}
-#    indicators {nome: {value, driver, portfolio_pct, portfolio_median,
-#                       cluster_median, area, family, sub_pd, sub_pct}}
-#  sub_pd = sottoindice di famiglia: PD che l'azienda avrebbe guardando SOLO
-#  quella famiglia (sottoscore del nucleo ricalibrato con una logit univariata
-#  sul default osservato: colonne subscore_fam_<famiglia>_pd del df_out);
-#  sub_pct = percentile di rischio del sottoindice nel portafoglio (quota con sottoindice strettamente piu' basso):
-#            da qui la classe 1-5 dell'indicatore (indicator_class).
-#    areas {area: {driver, risk_pct}}
-#    name (simulato), lfi_history {years, pd [t-2, t-1, t], source, negative_equity}
-#  SIMULATI (non sono nel df_out): nome e dati cliente (payline/<case_id>.json). La PD
-#  dell'LFI sui bilanci precedenti (lfi_history) e' REALE dove la stessa azienda ha una
-#  pratica su quel bilancio (source = "model"), simulata altrimenti ("simulated").
-#  cluster_pct / cluster_median / sub_pd_cluster_mean = confronto con il segmento.
-#  indicator_history {indicatore: {values [t-2, t-1, t], source}}: l'indicatore stesso sui tre bilanci (grafici a
-#  3 anni). source: model (parquet) | earlier (pratica precedente della stessa azienda) | computed | simulated.
-#  driver = scostamento dello score (log-odds) dalla pratica media dello stesso
-#  segmento: la somma dei driver degli 11 indicatori e' xb - xb_cluster_mean.
+#  Indicatori: nel json sono "indicator_1" ... "indicator_11", ognuno con
+#  name (etichetta), key (variabile del modello, es. "liquidita_su_attivo"),
+#  value, segment_median, sub_index {pd, segment_mean_pd, risk_percentile,
+#  class} e history {years, values, source}. Internamente sono indicizzati
+#  per key, che richiama i metadati in objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-18.1340"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
@@ -46,29 +27,67 @@ from objects import BAND_COLORS, IND_CLASS_CUTS_PCT, LFI_CLASS_COLORS, LFI_CLASS
 REPO = Path(__file__).resolve().parent / "repository_lfi"
 
 
+OUTPUT_FILE = REPO / "lfi_output.json"
+SCHEMA_VERSION = "lfi-output/2"
+
+
+def _read_output() -> dict:
+    with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    if doc.get("schema_version") != SCHEMA_VERSION:
+        raise ValueError(f"{OUTPUT_FILE.name}: schema {doc.get('schema_version')!r}, expected {SCHEMA_VERSION!r}")
+    return doc
+
+
+def _to_internal(c: dict) -> dict:
+    """Caso del json -> dizionario interno della dashboard (indicatori indicizzati per key)."""
+    comp, fs, lfi, app_ = c["company"], c["financial_statements"], c["lfi"], c["application"]
+    indicators, indicator_history = {}, {}
+    for slot, ind in c["indicators"].items():
+        k, sub = ind["key"], ind["sub_index"]
+        indicators[k] = dict(slot=slot, name=ind["name"], family_name=ind["family"],
+                             shown=ind["shown_in_dashboard"], value=ind["value"],
+                             cluster_median=ind["segment_median"], portfolio_pct=ind["portfolio_percentile"],
+                             sub_pd=sub["pd"], sub_pd_cluster_mean=sub["segment_mean_pd"],
+                             sub_pct=sub["risk_percentile"], sub_class=sub["class"])
+        if ind.get("history"):
+            indicator_history[k] = dict(values=ind["history"]["values"], source=ind["history"]["source"])
+    h = lfi["history"]
+    return dict(
+        case_id=c["case_id"], note=app_.get("note", ""), scoring_month=app_["scoring_month"],
+        customer_type=app_["customer_type"], name=comp["name"], sector=comp["sector"],
+        ateco_2dgt=comp["ateco_division"], size_class=comp["size_class"], cluster=comp["segment"]["key"],
+        years=fs["years"], financials_eur=fs["items_eur"], ratio_history=fs["ratios"],
+        lfi=dict(pd=lfi["pd"], pd_low=lfi["pd_band_90"]["low"], pd_high=lfi["pd_band_90"]["high"],
+                 cluster_pd_mean=lfi["segment"]["pd_mean"], pd_pct_cluster=lfi["segment"]["pd_percentile"],
+                 pd_pct_portfolio=lfi["portfolio"]["pd_percentile"], n_missing_core=lfi["missing_indicators"],
+                 negative_equity=lfi["negative_equity"], lfi_class=lfi["class"]),
+        lfi_history=dict(years=h["years"], pd=h["pd"], negative_equity=h["negative_equity"], source=h["source"]),
+        indicators=indicators, indicator_history=indicator_history,
+        customer=dict(company={"name": comp["name"], "tax_code": comp["tax_code"], "id_bp": comp["id_bp"],
+                               "ateco": comp["ateco_code"], "cluster": comp["segment"]["label"]},
+                      relationship=c["relationship"], fleet=c["fleet"]),
+        simulated_fields=c.get("simulated_fields", []),
+    )
+
+
 def load_cases() -> dict:
-    """Tutti i casi del repository, per case_id (ordine del file)."""
-    with open(REPO / "cases.json", "r", encoding="utf-8") as f:
-        return {c["case_id"]: c for c in json.load(f)}
+    """Tutti i casi dell'output, per case_id (ordine del file), nel formato interno della dashboard."""
+    return {c["case_id"]: _to_internal(c) for c in _read_output()["cases"]}
 
 
 def load_portfolio() -> dict:
-    """Statistiche del portafoglio di stima (numero pratiche, PD media per segmento)."""
-    with open(REPO / "portfolio.json", "r", encoding="utf-8") as f:
-        return json.load(f)
+    """Statistiche del portafoglio di stima, nel formato interno della dashboard."""
+    p = _read_output()["portfolio"]
+    return dict(n_applications=p["n_applications"], pd_mean_all=p["pd_mean"], dr_observed=p["observed_default_rate"],
+                cluster_pd_median={k: v["pd_median"] for k, v in p["segments"].items()},
+                clusters={k: dict(n=v["n_applications"], pd_mean=v["pd_mean"]) for k, v in p["segments"].items()})
 
 
 def load_customer(case: dict) -> dict:
-    """Dati cliente: chiavi di objects.CUSTOMER_FIELDS (valori grezzi) piu' monthly_current / monthly_new (euro).
-    Fonte: il campo "customer" di cases.json; in mancanza payline/<case_id>.json (stesso formato a gruppi
-    company / relationship / fleet). Nel mock-up sono simulati da tools/build_cases.py. Nessun dato: {}."""
-    j = case.get("customer")
-    if not j:
-        path = REPO.parent / "payline" / f"{case['case_id']}.json"
-        if path.exists():
-            with open(path, "r", encoding="utf-8") as f:
-                j = json.load(f)
-    j = j or {}
+    """Dati cliente: chiavi di objects.CUSTOMER_FIELDS (valori grezzi) piu' monthly_current / monthly_new (euro),
+    dalle sezioni company / relationship / fleet dell'output. Nessun dato: {}."""
+    j = case.get("customer") or {}
     return {k: v for group in ("company", "relationship", "fleet") for k, v in j.get(group, {}).items()}
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from objects import LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
+from objects import CLUSTER_LABELS, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 CORE = ["quick_ratio_aumento_estremo_lastbil", "eta_azienda", "asset_turnover_lastbil", "tfr_su_attivo_lastbil",
@@ -40,7 +40,7 @@ FAMILY = {"quick_ratio_aumento_estremo_lastbil": "dyn_liquidity", "liquidita_su_
 RATIO_HIST = ["asset_turnover", "liquidita_su_attivo", "tfr_su_attivo", "clca", "imposte_su_utile_ante", "quick_ratio",
               "ebitda_su_attivo", "equity_ratio"]
 LAGS = ["lastbil-2", "lastbil-1", "lastbil"]
-meta = ["fiscalCodeOrPIva", "nuovo_sent_at_annomese", "atecoCerved_2dgt", "cl_atecoCerved_2dgt", "cl_dime", "cluster", "Tipo_Cliente",
+meta = ["fiscalCodeOrPIva", "id_bp", "atecoCerved_6dgt", "nuovo_sent_at_annomese", "atecoCerved_2dgt", "cl_atecoCerved_2dgt", "cl_dime", "cluster", "Tipo_Cliente",
         "xb", "pd_hat", "pd_cal", "pd_cal_q_lo", "pd_cal_q_hi", "classe_rischio_oss", "gamma_core",
         "intercetta_cluster", "logit_core", "n_mancanti_core", "annobil_lastbil", "annobil_lastbil-1",
         "annobil_lastbil-2", "calib_pd_cal_tutte", "cluster_n"]
@@ -210,15 +210,14 @@ for n, (i, note) in enumerate(picked, 1):
 #   2. PD dell'LFI sui due bilanci precedenti (serve il motore di scoring: qui e' ricostruita dall'andamento di
 #      liquidita', redditivita', debito a breve e patrimonio netto degli stessi bilanci)
 # ---------------------------------------------------------------------------------------------------------------
-NAMES = {"industria_higher": ["Officine Valdorba S.p.A."], "finance": ["Sistemi Arquenta S.r.l."],
-         "commercio_higher": ["Distribuzione Montelisio S.p.A."], "industria_lower": ["Lavorazioni Ferrandia S.r.l."],
+NAMES = {"industria_higher": ["Officine Valdorba S.p.A."], "finance": ["Servizi Integrati Arquenta S.r.l."],
+         "commercio_higher": ["Montelisio Express S.p.A."], "industria_lower": ["Chimica Ferrandia S.r.l."],
          "costruzioni": ["Edilizia Rovanto S.r.l.", "Costruzioni Pradalto S.p.A."],
-         "socioculturali": ["Polisportiva Tivenna S.r.l."],
+         "socioculturali": ["Centro Benessere Tivenna S.r.l."],
          "commercio_lower": ["Commerciale Brusata S.r.l.", "Emporio Orcellia S.r.l."],
          "rac": ["Autoservizi Castrivo S.r.l."]}
 PAST_DUE_SHARE = {1: (0.0, 0.0), 2: (0.0, 0.0), 3: (0.0, 0.01), 4: (0.02, 0.05), 5: (0.06, 0.12), 6: (0.15, 0.30)}
 PAST_DUE_BAND = {1: "No past due", 2: "No past due", 3: "1-30 days", 4: "1-30 days", 5: "31-60 days", 6: "61-90 days"}
-Path(OUT).parent.joinpath("payline").mkdir(exist_ok=True)
 
 
 def add_months(ym: str, k: int, day: int = 1) -> str:
@@ -233,9 +232,12 @@ for n, c in enumerate(cases, 1):
     rng = np.random.default_rng(2026 + n)
     k = used.get(c["cluster"], 0); used[c["cluster"]] = k + 1
     name = NAMES[c["cluster"]][k]
-    # partita IVA e id_bp finti: codice ufficio 999 (inesistente) e prefisso SIM, non coincidono con dati veri
+    # partita IVA finta (codice ufficio 999, inesistente); id_bp e codice ATECO sono quelli reali del parquet
     tax = f"{int(rng.integers(1000000, 9999999)):07d}999{int(rng.integers(0, 10))}"
-    id_bp = f"SIM{int(rng.integers(1000000, 9999999))}"
+    row_ = df.loc[picked[n - 1][0]]
+    id_bp = str(int(row_["id_bp"])) if pd.notna(row_["id_bp"]) else None          # id_bp REALE (dal parquet)
+    a6 = str(row_["atecoCerved_6dgt"]).replace(".0", "").zfill(6)
+    ateco = f"{a6[:2]}.{a6[2:4]}.{a6[4:]}"                                         # ATECO REALE (Cerved, 6 cifre)
     cl = 6 if c["lfi"]["negative_equity"] else bisect_right(LFI_CLASS_CUTS, c["lfi"]["pd"]) + 1   # classe finale
     rev = c["financials_eur"]["revenue"][-1]
     sm = c["scoring_month"]
@@ -293,7 +295,8 @@ for n, c in enumerate(cases, 1):
     bb = int(round(n_contr * rng.uniform(0.1, 0.4))) if (n_contr and rng.random() < 0.6) else 0
     buyback = f"{bb} vehicle{'s' if bb > 1 else ''} (Stellantis brands)" if bb else "None"
     pay = {"_simulated": True,
-           "company": {"name": name, "tax_code": tax, "id_bp": id_bp},
+           "company": {"name": name, "tax_code": tax, "id_bp": id_bp, "ateco": ateco,
+                       "cluster": CLUSTER_LABELS.get(c["cluster"], c["cluster"])},
            "relationship": {"customer_since": since, "plafond_status": status, "plafond_expiry": expiry,
                             "outstanding": outstanding, "plafond_granted": granted,
                             "plafond_under_review": under_review, "past_due_band": band,
@@ -305,7 +308,6 @@ for n, c in enumerate(cases, 1):
                                             f"({req} vehicle{'s' if req > 1 else ''}) = € {monthly_cur + fee_new:,.0f}"),
                      "monthly_current": monthly_cur, "monthly_new": fee_new,
                      "claims": claims, "services": services, "buyback": buyback}}
-    json.dump(pay, open(Path(OUT).parent / "payline" / f"{c['case_id']}.json", "w"), indent=2)
     c["customer"] = pay          # stessi dati anche dentro cases.json: per il mock-up basta un solo file di dati
     c["name"] = name
     # PD sui bilanci precedenti: REALE (pratica precedente della stessa azienda) se c'e', altrimenti SIMULATA come
@@ -326,6 +328,7 @@ for n, c in enumerate(cases, 1):
 
 portfolio = dict(
     n_applications=int(len(df)), source="df_out_v1_runO_solocore.parquet",
+    cluster_pd_median={k: f(v) for k, v in df.groupby("cluster")["pd_cal"].median().items()},   # retta del trend LFI
     clusters={k: dict(n=int(v["cluster_n"]), pd_mean=f(v["calib_pd_cal_tutte"]), gamma=f(v["gamma_core"]),
                       intercept=f(v["intercetta_cluster"]))
               for k, v in df.groupby("cluster")[["cluster_n", "calib_pd_cal_tutte", "gamma_core", "intercetta_cluster"]].first().iterrows()},
@@ -333,10 +336,81 @@ portfolio = dict(
     dr_observed=f(df.loc[df["oss_12m"] == 1, "def_tot"].mean()),      # livello medio dei sottoindici di famiglia
     subindex_range={FAMILY[c]: [f(df[f"subscore_fam_{FAMILY[c]}_pd"].min()), f(df[f"subscore_fam_{FAMILY[c]}_pd"].max())]
                     for c in CORE})
-json.dump(cases, open(f"{OUT}/cases.json", "w"), indent=1)
-json.dump(portfolio, open(f"{OUT}/portfolio.json", "w"), indent=1)
-for c in cases:
+# ---------------------------------------------------------------------------------------------------------------
+# JSON DI OUTPUT (schema lfi-output/2): un solo file con tutto cio' che la dashboard mostra.
+# Gli indicatori sono numerati (indicator_1 ... indicator_11); ognuno porta name (etichetta) e key (nome della
+# variabile del modello), cosi' l'output non dipende dai nomi tecnici e la chiave richiama il valore del modello.
+# Struttura documentata in README.md.
+# ---------------------------------------------------------------------------------------------------------------
+from objects import DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
+
+ORDER = DISPLAY_INDICATORS + [k for k in IND_META if k not in DISPLAY_INDICATORS]   # i 10 mostrati, poi l'eta'
+IND_CLASS = lambda p: bisect_right(IND_CLASS_CUTS_PCT, p) + 1
+LFI_CLASS = lambda p: bisect_right(LFI_CLASS_CUTS, p) + 1
+
+
+def to_output(c: dict) -> dict:
+    lfi, cust, ih = c["lfi"], c["customer"], c["indicator_history"]
+    cls_pd = LFI_CLASS(lfi["pd"])
+    final = len(LFI_CLASS_CUTS) + 1 if lfi["negative_equity"] else cls_pd
+    hist = c["lfi_history"]
+    hist_cls = [len(LFI_CLASS_CUTS) + 1 if ne else LFI_CLASS(p) for p, ne in zip(hist["pd"], hist["negative_equity"])]
+    indicators = {}
+    for i, k in enumerate(ORDER, 1):
+        ind, m = c["indicators"][k], IND_META[k]
+        h = ih.get(k)
+        indicators[f"indicator_{i}"] = {
+            "name": m["label"], "key": k, "family": m["family_label"], "shown_in_dashboard": k in DISPLAY_INDICATORS,
+            "value": ind["value"], "segment_median": ind["cluster_median"],
+            "portfolio_percentile": ind["portfolio_pct"],
+            "sub_index": {"pd": ind["sub_pd"], "segment_mean_pd": ind["sub_pd_cluster_mean"],
+                          "risk_percentile": ind["sub_pct"], "class": IND_CLASS(ind["sub_pct"])},
+            "history": ({"years": c["years"], "values": h["values"], "source": h["source"]} if h else None)}
+    comp = cust["company"]
+    return {
+        "case_id": c["case_id"],
+        "application": {"scoring_month": c["scoring_month"], "customer_type": c["customer_type"], "note": c["note"]},
+        "company": {"name": comp["name"], "tax_code": comp["tax_code"], "id_bp": comp["id_bp"],
+                    "ateco_code": comp["ateco"], "ateco_division": c["ateco_2dgt"], "sector": c["sector"],
+                    "size_class": c["size_class"], "segment": {"key": c["cluster"], "label": comp["cluster"]},
+                    "age_years": c["indicators"]["eta_azienda"]["value"]},
+        "relationship": cust["relationship"],
+        "fleet": cust["fleet"],
+        "financial_statements": {
+            "years": c["years"], "items_eur": c["financials_eur"],
+            "ratios": {k: c["ratio_history"][k] for k in ("equity_ratio", "quick_ratio", "ebitda_su_attivo")}},
+        "lfi": {
+            "pd": lfi["pd"], "pd_band_90": {"low": lfi["pd_low"], "high": lfi["pd_high"]},
+            "class": {"from_pd": cls_pd, "final": final, "n_classes": len(LFI_CLASS_CUTS) + 1,
+                      "override": "negative_equity" if final != cls_pd else None},
+            "negative_equity": lfi["negative_equity"], "missing_indicators": lfi["n_missing_core"],
+            "segment": {"pd_mean": lfi["cluster_pd_mean"], "pd_percentile": lfi["pd_pct_cluster"]},
+            "portfolio": {"pd_percentile": lfi["pd_pct_portfolio"]},
+            "history": {"years": hist["years"], "pd": hist["pd"], "class": hist_cls,
+                        "negative_equity": hist["negative_equity"], "source": hist["source"]}},
+        "indicators": indicators,
+        "simulated_fields": ["company.name", "company.tax_code", "relationship", "fleet"]
+                            + [f"lfi.history ({y})" for y, s in zip(hist["years"], hist["source"]) if s == "simulated"]
+                            + [f"indicators.{n}.history ({y})" for n, v in indicators.items() if v["history"]
+                               for y, s in zip(v["history"]["years"], v["history"]["source"]) if s == "simulated"],
+    }
+
+
+output = {
+    "schema_version": "lfi-output/2",
+    "generated_from": "df_out_v1_runO_solocore.parquet",
+    "model": {"name": MODEL_INFO["name"], "version": MODEL_INFO["version"],
+              "lfi_class_cuts_pd": LFI_CLASS_CUTS, "indicator_class_cuts_percentile": IND_CLASS_CUTS_PCT,
+              "override": "negative equity -> highest class"},
+    "portfolio": {
+        "n_applications": portfolio["n_applications"], "pd_mean": portfolio["pd_mean_all"],
+        "observed_default_rate": portfolio["dr_observed"],
+        "segments": {k: {"label": CLUSTER_LABELS.get(k, k), "n_applications": v["n"], "pd_mean": v["pd_mean"],
+                         "pd_median": portfolio["cluster_pd_median"][k]} for k, v in portfolio["clusters"].items()}},
+    "cases": [to_output(c) for c in cases],
+}
+json.dump(output, open(f"{OUT}/lfi_output.json", "w"), indent=1, ensure_ascii=False)
+for c in output["cases"]:
     l = c["lfi"]
-    print(c["case_id"], c["cluster"], c["years"][-1], "classe", bisect_right(LFI_CLASS_CUTS, l["pd"]) + 1, f"PD {l['pd']:.4%} [{l['pd_low']:.4%}-{l['pd_high']:.4%}] dec {l['model_decile']}",
-          f"cluster {l['cluster_pd_mean']:.4%}", c["note"], f"rev {c['financials_eur']['revenue'][-1]:,.0f}")
-print(json.dumps(portfolio)[:600])
+    print(c["case_id"], c["company"]["segment"]["key"], "classe", l["class"]["final"], f"PD {l['pd']:.4%}",
+          c["company"]["name"])
