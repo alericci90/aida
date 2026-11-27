@@ -20,6 +20,7 @@ import tempfile
 from pathlib import Path
 
 import importlib
+import sys
 
 import streamlit as st
 
@@ -27,15 +28,25 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 
 # CONTROLLO DEI FILE: tutti i moduli del mock-up devono essere della stessa versione (MOCKUP_BUILD). Se un file non e'
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
+# Il server puo' tenere in memoria i moduli della versione precedente anche dopo che i file sono stati sostituiti: se
+# la versione caricata non coincide, il modulo viene ricaricato dal file prima di segnalarlo come non aggiornato.
 MOCKUP_BUILD = "2026-11-27.1700"
-_outdated = []
-for _m in ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng"):
+_MODULES = ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng")      # ordine delle dipendenze
+
+
+def _module_version(name: str):
     try:
-        _ver = getattr(importlib.import_module(_m), "MOCKUP_BUILD", None)
-    except Exception as _e:                                 # modulo vecchio che importa nomi che non esistono piu'
-        _ver = f"error on import ({type(_e).__name__})"
-    if _ver != MOCKUP_BUILD:
-        _outdated.append(f"{_m}.py ({_ver or 'older version'})")
+        return getattr(importlib.import_module(name), "MOCKUP_BUILD", None)
+    except Exception as e:                                  # modulo vecchio che importa nomi che non esistono piu'
+        return f"error on import ({type(e).__name__})"
+
+
+if any(_module_version(_m) != MOCKUP_BUILD for _m in _MODULES):
+    importlib.invalidate_caches()
+    for _m in _MODULES:                                     # ricarica tutti dal disco, nell'ordine delle dipendenze
+        sys.modules.pop(_m, None)
+_outdated = [f"{_m}.py ({_module_version(_m) or 'older version'})" for _m in _MODULES
+             if _module_version(_m) != MOCKUP_BUILD]
 if _outdated:
     st.error("Some files of the mock-up are not up to date: " + ", ".join(_outdated) + ". Replace them with the "
              f"latest version (build {MOCKUP_BUILD}) together with app.py.")
