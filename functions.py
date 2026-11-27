@@ -199,11 +199,11 @@ def indicator_summary_table(case: dict) -> str:
 
 
 def context_ratio_table(case: dict, neg_color: str) -> str:
-    """Tabella sobria degli indici di contesto (non nel modello LFI): valori sui tre esercizi e mediana del segmento.
+    """Tabella sobria degli indici di contesto (non nel modello LFI): solo i valori sui tre esercizi.
     Nessun grafico e nessuna classe, per non dare loro lo stesso peso degli indicatori del modello. I casi non
     significativi sono scritti in parole; l'equity ratio negativo e' nel colore della classe 6 (override)."""
     years, ctx = case["years"], case["context_ratios"]
-    head = "".join(f"<th>{y}</th>" for y in years) + "<th>Segment median</th>"
+    head = "".join(f"<th>{y}</th>" for y in years)
     rows = []
     for key, m in CONTEXT_RATIOS.items():
         cr = ctx[key]
@@ -211,7 +211,6 @@ def context_ratio_table(case: dict, neg_color: str) -> str:
         for v, s in zip(cr["values"], cr["status"]):
             style = f" style='color:{neg_color};font-weight:600;'" if key == "equity_ratio" and s == "ok" and v < 0 else ""
             cells.append(f"<td class='num'{style}>{fmt_context(v, s, m['fmt'])}</td>")
-        cells.append(f"<td class='num' style='opacity:.7;'>{fmt_context(cr['segment_median'], 'ok', m['fmt'])}</td>")
         label = (f"{m['label']}<div style='font-size:.72rem;opacity:.65;line-height:1.3;'>{m['formula']}</div>")
         rows.append(f"<tr><td>{label}</td>{''.join(cells)}</tr>")
     return (f"<table class='lfi-table'><thead><tr><th>Ratio</th>{head}</tr></thead>"
