@@ -14,7 +14,7 @@
 # Tagli ufficiali forniti dall'utente il 18/11/2026: 5 soglie sulla PD calibrata (pd_cal) -> 6 classi.
 # Ogni valore e' l'estremo superiore della classe (PD < soglia); l'ultima classe non ha tetto.
 # Il numero di classi e' len(LFI_CLASS_CUTS) + 1: cambiando la lista tutto il resto si adegua.
-MOCKUP_BUILD = "2026-11-27.1600"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1630"          # versione del mock-up: deve coincidere con app.py
 
 LFI_CLASS_CUTS = [0.006187781657340546, 0.015126294306543511, 0.03135440708411206, 0.051596325904445246,
                   0.08868207243027773]
@@ -237,6 +237,25 @@ INDICATOR_BREAKDOWN = {
     "clca": dict(total="short_term_debt", denominator="total_assets", other_label="Other",
                  parts=[("Banks", "bank_debt_short"), ("Suppliers", "trade_payables_short")],
                  detail_missing="trade_payables_short"),
+}
+
+# COMPONENTI DI OGNI INDICATORE DEL MODELLO: pastiglia "Components" nella riga di Indicator Results, uguale per tutti.
+# Calcolate dalla dashboard su financial_statements (items_eur e ratios): il json degli indicatori non cambia.
+# (etichetta, sorgente, formato, esercizi) - sorgente: "item:<voce>" | "ratio:<indice>" | "calc:<voce>/<voce>";
+# formato: eur | pct | ratio2 | ratio3; esercizi: posizioni tra i tre bilanci (0 = t-2, 1 = t-1, 2 = t).
+INDICATOR_COMPONENTS = {
+    "liquidita_su_attivo": [("Liquidity", "item:liquidity", "eur", [2]), ("Total assets", "item:total_assets", "eur", [2])],
+    "quick_ratio_aumento_estremo": [("Quick ratio", "ratio:quick_ratio", "ratio2", [1, 2])],
+    "tfr_su_attivo": [("Severance provision", "item:severance_provision", "eur", [2]),
+                      ("Total assets", "item:total_assets", "eur", [2])],
+    "asset_turnover": [("Revenue", "item:revenue", "eur", [2]), ("Total assets", "item:total_assets", "eur", [2])],
+    "d_asset_turnover_2y": [("Asset turnover", "calc:revenue/total_assets", "ratio3", [0, 2])],
+    "vol_ricavi_3y": [("Revenue", "item:revenue", "eur", [0, 1, 2])],
+    "imposte_su_utile_ante": [("Taxes", "item:taxes", "eur", [2]), ("Pre-tax result", "item:pre_tax_result", "eur", [2])],
+    "clca": [("Debts due within 12 months", "item:short_term_debt", "eur", [2]),      # + "di cui" da INDICATOR_BREAKDOWN
+             ("Total assets", "item:total_assets", "eur", [2])],
+    "cagr_attivo_1y": [("Total assets", "item:total_assets", "eur", [1, 2])],
+    "d_ebitda_su_attivo_2y": [("EBITDA / Total assets", "ratio:ebitda_su_attivo", "pct", [0, 2])],
 }
 
 # Stato di ciascun valore in lfi_output.json (financial_statements.context_ratios.<chiave>.status)

@@ -7,14 +7,14 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1600"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1630"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
 import plotly.graph_objects as go
 
 from lfi_engine import class_color, indicator_class
-from objects import AREAS, BAND_LABELS, CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, INDICATOR_BREAKDOWN, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
+from objects import AREAS, BAND_LABELS, CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, INDICATOR_BREAKDOWN, INDICATOR_COMPONENTS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
 from style import chart_colors
 
 NA = "n/a"
@@ -226,6 +226,33 @@ def indicator_breakdown(case: dict, key: str, j: int = -1):
 def breakdown_text(parts) -> str:
     """'Banks 11.9% · Suppliers n/a · Other 30.6%'."""
     return " · ".join(f"{lab} {fmt_pct(q, 1)}" for lab, q in parts)
+
+
+def indicator_components(case: dict, key: str) -> str:
+    """Testo della pastiglia "Components" di un indicatore (objects.INDICATOR_COMPONENTS): le grandezze di bilancio
+    da cui nasce il valore. Stessa struttura per tutti gli indicatori; dove e' definita una scomposizione del
+    numeratore (INDICATOR_BREAKDOWN) le quote sull'attivo seguono tra parentesi."""
+    years, fin, ratios = case["years"], case["financials_eur"], case["ratio_history"]
+    f = {"eur": fmt_eur, "pct": lambda v: fmt_pct(v, 1), "ratio2": lambda v: fmt_ratio(v, 2),
+         "ratio3": lambda v: fmt_ratio(v, 3)}
+    out = []
+    for i, (label, source, kind, lags) in enumerate(INDICATOR_COMPONENTS.get(key, [])):
+        src, name = source.split(":")
+        if src == "item":
+            serie = fin[name]
+        elif src == "ratio":
+            serie = ratios[name]
+        else:
+            n, d = name.split("/")
+            serie = [None if _missing(a) or _missing(b) or b == 0 else a / b for a, b in zip(fin[n], fin[d])]
+        if len(lags) == 1:
+            txt = f"{label} {f[kind](serie[lags[0]])}"
+        else:
+            txt = f"{label} " + ", ".join(f"{years[j]} {f[kind](serie[j])}" for j in lags)
+        if i == 0 and indicator_breakdown(case, key):
+            txt += f" (of which, on total assets: {breakdown_text(indicator_breakdown(case, key)).replace(' · ', ', ')})"
+        out.append(txt)
+    return " · ".join(out)
 
 
 def context_ratio_table(case: dict, neg_color: str) -> str:

@@ -120,3 +120,9 @@ dell'ultimo bilancio (sommano al valore dell'indicatore). Il json degli indicato
 `items_eur` (`short_term_debt`, `bank_debt_short`, `trade_payables_short` = voce Cerved 03.03.03, `total_assets`),
 configurazione in `objects.INDICATOR_BREAKDOWN`. Fornitori a 0 con debiti a breve > 0 = dettaglio non compilato
 (regola `_fornitori` di ratios.py): "n/a" e la quota finisce in Other. Solo descrittiva: il modello usa il totale.
+
+## Pastiglia "Components" su tutti gli indicatori
+
+Ogni riga di Indicator Results ha, sotto valore e mediana, la pastiglia "Components" (ultimo bilancio, o gli esercizi indicati) con le grandezze di bilancio
+da cui nasce l'indicatore (configurazione in `objects.INDICATOR_COMPONENTS`). Per clca il "di cui" banche / fornitori /
+altri segue tra parentesi nella stessa pastiglia. Tutto calcolato dalla dashboard su `items_eur` e `ratios`: il json non cambia.
