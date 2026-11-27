@@ -7,14 +7,14 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1300"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1530"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
 import plotly.graph_objects as go
 
 from lfi_engine import class_color, indicator_class
-from objects import AREAS, BAND_LABELS, CONTEXT_STATUS_TEXT, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
+from objects import AREAS, BAND_LABELS, CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
 from style import chart_colors
 
 NA = "n/a"
@@ -196,6 +196,26 @@ def indicator_summary_table(case: dict) -> str:
     return ("<table class='lfi-table lfi-subtable'><thead><tr><th>Indicator · family</th><th>Sub-index PD</th>"
             "<th>Segment avg</th><th>Risk percentile</th><th>Class</th></tr></thead><tbody>" + "".join(rows)
             + "</tbody></table>")
+
+
+def context_ratio_table(case: dict, neg_color: str) -> str:
+    """Tabella sobria degli indici di contesto (non nel modello LFI): valori sui tre esercizi e mediana del segmento.
+    Nessun grafico e nessuna classe, per non dare loro lo stesso peso degli indicatori del modello. I casi non
+    significativi sono scritti in parole; l'equity ratio negativo e' nel colore della classe 6 (override)."""
+    years, ctx = case["years"], case["context_ratios"]
+    head = "".join(f"<th>{y}</th>" for y in years) + "<th>Segment median</th>"
+    rows = []
+    for key, m in CONTEXT_RATIOS.items():
+        cr = ctx[key]
+        cells = []
+        for v, s in zip(cr["values"], cr["status"]):
+            style = f" style='color:{neg_color};font-weight:600;'" if key == "equity_ratio" and s == "ok" and v < 0 else ""
+            cells.append(f"<td class='num'{style}>{fmt_context(v, s, m['fmt'])}</td>")
+        cells.append(f"<td class='num' style='opacity:.7;'>{fmt_context(cr['segment_median'], 'ok', m['fmt'])}</td>")
+        label = (f"{m['label']}<div style='font-size:.72rem;opacity:.65;line-height:1.3;'>{m['formula']}</div>")
+        rows.append(f"<tr><td>{label}</td>{''.join(cells)}</tr>")
+    return (f"<table class='lfi-table'><thead><tr><th>Ratio</th>{head}</tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table>")
 
 
 def financial_table(case: dict) -> str:

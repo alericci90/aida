@@ -27,7 +27,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 
 # CONTROLLO DEI FILE: tutti i moduli del mock-up devono essere della stessa versione (MOCKUP_BUILD). Se un file non e'
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
-MOCKUP_BUILD = "2026-11-27.1300"
+MOCKUP_BUILD = "2026-11-27.1530"
 _outdated = []
 for _m in ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng"):
     try:
@@ -41,13 +41,13 @@ if _outdated:
              f"latest version (build {MOCKUP_BUILD}) together with app.py.")
     st.stop()
 
-from functions import (class_badge, class_radar, class_scale, fmt_context, fmt_customer, fmt_eur, fmt_pct, fmt_value,
+from functions import (class_badge, class_radar, class_scale, context_ratio_table, fmt_customer, fmt_eur, fmt_pct, fmt_value,
                        genera_pdf_lfi, indicator_summary_table, score_trend_comment, sparkline, subindex_description,
                        trend_comment)
 from funzione_ai_azure_eng import lfi_ai_component
 from lfi_engine import (case_label, indicator_class, lfi_class, load_cases, load_customer, load_portfolio,
                         statement_age_months)
-from objects import (BAND_DESCRIPTIONS, CLUSTER_LABELS, CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, CUSTOMER_FIELDS,
+from objects import (BAND_DESCRIPTIONS, CLUSTER_LABELS, CUSTOMER_FIELDS,
                      DISPLAY_INDICATORS, FINANCIAL_CARDS, INDICATORS, LFI_CLASS_COLORS, LFI_CLASSES_PROVISIONAL)
 from style import inject_lfi_css, inject_theme, kpi_card, section_header
 
@@ -181,48 +181,16 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
         with col:
             st.markdown(kpi_card(nome, "n/a" if valore is None else f"€ {valore:,.0f}"), unsafe_allow_html=True)
 
-    # Indici di contesto per l'analista: NON entrano nel modello LFI, quindi niente box di rischio 1-5, niente radar
-    # e niente tabella accanto al radar. Valore dell'ultimo bilancio e trend a 3 esercizi con la mediana del segmento.
-    st.markdown('<div class="aida-ind-fam" style="margin-top:1.6rem;font-size:.95rem;">'
+    # Indici di contesto per l'analista: NON entrano nel modello LFI. Solo una tabella con i valori sui tre esercizi
+    # e la mediana del segmento: niente grafici, niente box di rischio, niente radar.
+    st.markdown('<div class="aida-ind-fam" style="margin-top:1.6rem;">'
                 'Other financial ratios – not used in the LFI model</div>', unsafe_allow_html=True)
+    st.markdown(context_ratio_table(case, LFI_CLASS_COLORS[6]), unsafe_allow_html=True)
+    eq = case["context_ratios"]["equity_ratio"]
+    nota_pn = (" Negative equity ratio in red: in the latest statement it triggers the LFI override to class 6."
+               if eq["status"][-1] == "ok" and eq["values"][-1] < 0 else "")
     st.caption("Context for the analyst: these ratios describe the financial statements but do not enter the PD "
-               "and have no risk class.")
-    ctx_ratios = case["context_ratios"]
-    for key, meta in CONTEXT_RATIOS.items():
-        cr = ctx_ratios[key]
-        vals, status, med = cr["values"], cr["status"], cr["segment_median"]
-        colA, colB, colC = st.columns([1, 3, 2.5])
-        with colA:
-            st.markdown(f'<div class="aida-ind-fam">{meta["family"]}</div>', unsafe_allow_html=True)
-        with colB:
-            neg_equity = key == "equity_ratio" and status[-1] == "ok" and vals[-1] < 0
-            valore = fmt_context(vals[-1], status[-1], meta["fmt"])
-            if neg_equity:                                  # stesso colore della classe 6 dell'override
-                valore = f'<span style="color:{LFI_CLASS_COLORS[6]};">{valore}</span>'
-            st.markdown(
-                f'<div class="aida-ind-fam">Ratio</div>'
-                f'<div class="aida-ind-name">{meta["label"]}</div>'
-                f'<div class="aida-formula">{meta["formula"]}</div>'
-                f'<div class="aida-ind-value">Value {years[-1]} &nbsp; <b>{valore}</b></div> '
-                f'<div class="aida-ind-value">Segment median &nbsp; <b>{fmt_context(med, "ok", meta["fmt"])}</b></div>',
-                unsafe_allow_html=True
-            )
-            if neg_equity:
-                st.markdown(
-                    f"<div class='lfi-alert' style='border-left-color:{LFI_CLASS_COLORS[6]};'><b>Negative equity.</b> "
-                    f"Equity is {fmt_eur(fin['equity'][-1])} in {years[-1]}: the LFI override assigns class 6, "
-                    f"whatever the PD.</div>", unsafe_allow_html=True)
-        with colC:
-            st.markdown(f"<div class='aida-spark-title'>{meta['label']} · 3Y trend</div>", unsafe_allow_html=True)
-            if any(v is not None for v in vals):
-                st.plotly_chart(sparkline(vals, years, meta["fmt"], reference=med), width="stretch",
-                                key=f"spark_ctx_{key}", config=PLOT_CONFIG)
-            if all(s == "ok" for s in status):
-                nota = trend_comment(vals, meta["label"], meta["trend_good"])
-            else:                                           # anni non significativi scritti in parole
-                nota = "; ".join(f"{y}: {CONTEXT_STATUS_TEXT.get(s, 'n/a')}"
-                                 for y, s in zip(years, status) if s != "ok") + "."
-            st.markdown(f"<div class='aida-spark-note'>{nota}</div>", unsafe_allow_html=True)
+               "and have no risk class." + nota_pn)
 
     # ----- LEASYS FINANCIAL INDEX – INTEGRATED SCORE -----
     st.divider()

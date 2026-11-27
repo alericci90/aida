@@ -103,9 +103,10 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
 
 ## Indici di contesto (non nel modello LFI)
 
-Blocco in fondo a "Financial Statement Indicators": equity_ratio, ebitda_margin, roa, current_ratio, nfp_su_ebitda,
+Tabella in fondo a "Financial Statement Indicators" (solo valori sui tre esercizi e mediana del segmento, senza
+grafici): equity_ratio, ebitda_margin, roa, current_ratio, nfp_su_ebitda,
 interest_coverage, con nomi e formule di ratios.py e valori dalle colonne `<indice>_lastbil`, `_lastbil-1`,
-`_lastbil-2` del parquet. Nessun box di rischio 1-5, nessun radar. Mediana del segmento sull'ultimo bilancio;
+`_lastbil-2` del parquet. Nessun grafico, nessun box di rischio 1-5, nessun radar. Mediana del segmento sull'ultimo bilancio;
 per interest_coverage calcolata solo sulle pratiche con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto
 1e4). Casi non significativi: nfp_su_ebitda con EBITDA <= 0 -> "n.s. (EBITDA ≤ 0)"; interest_coverage con oneri
 finanziari nulli o mancanti -> "No financial charges"; valore mancante -> "n/a". La card "Bank Debt" e' la somma dei

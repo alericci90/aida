@@ -15,7 +15,7 @@
 #  class} e history {years, values}. Internamente sono indicizzati
 #  per key, che richiama i metadati in objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1300"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1530"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
