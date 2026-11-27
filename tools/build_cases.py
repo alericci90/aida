@@ -369,7 +369,7 @@ portfolio = dict(
 # Struttura documentata in README.md. Nessun marcatore di simulazione nel file: e' scritto come l'output reale
 # di produzione; cosa e' simulato nel mock-up e' documentato nel README.
 # ---------------------------------------------------------------------------------------------------------------
-from objects import DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
+from objects import COMPONENT_HIDDEN, DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
 
 ORDER = DISPLAY_INDICATORS + [k for k in IND_META if k not in DISPLAY_INDICATORS]   # i 10 mostrati, poi l'eta'
 IND_CLASS = lambda p: bisect_right(IND_CLASS_CUTS_PCT, p) + 1
@@ -388,6 +388,7 @@ def to_output(c: dict) -> dict:
         h = ih.get(k)
         indicators[f"indicator_{i}"] = {
             "name": m["label"], "key": k, "family": m["family_label"], "shown_in_dashboard": k in DISPLAY_INDICATORS,
+            "component_show": k not in COMPONENT_HIDDEN,
             "value": ind["value"], "segment_median": ind["cluster_median"],
             "portfolio_percentile": ind["portfolio_pct"],
             "sub_index": {"pd": ind["sub_pd"], "segment_mean_pd": ind["sub_pd_cluster_mean"],

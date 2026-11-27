@@ -15,7 +15,7 @@
 #  class} e history {years, values}. Internamente sono indicizzati
 #  per key, che richiama i metadati in objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1630"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1700"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
@@ -46,7 +46,7 @@ def _to_internal(c: dict) -> dict:
     for slot, ind in c["indicators"].items():
         k, sub = ind["key"], ind["sub_index"]
         indicators[k] = dict(slot=slot, name=ind["name"], family_name=ind["family"],
-                             shown=ind["shown_in_dashboard"], value=ind["value"],
+                             shown=ind["shown_in_dashboard"], component_show=ind["component_show"], value=ind["value"],
                              cluster_median=ind["segment_median"], portfolio_pct=ind["portfolio_percentile"],
                              sub_pd=sub["pd"], sub_pd_cluster_mean=sub["segment_mean_pd"],
                              sub_pct=sub["risk_percentile"], sub_class=sub["class"])

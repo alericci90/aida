@@ -27,7 +27,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 
 # CONTROLLO DEI FILE: tutti i moduli del mock-up devono essere della stessa versione (MOCKUP_BUILD). Se un file non e'
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
-MOCKUP_BUILD = "2026-11-27.1630"
+MOCKUP_BUILD = "2026-11-27.1700"
 _outdated = []
 for _m in ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng"):
     try:
@@ -259,7 +259,8 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
 
         with colB:
             parts = indicator_breakdown(case, key)          # "di cui" del numeratore, dove definito
-            breakdown = (f'<div class="aida-ind-value">Components &nbsp; <b>{indicator_components(case, key)}</b></div>'
+            breakdown = "" if not ind["component_show"] else (      # component_show: chiave dell'indicatore nel json
+                f'<div class="aida-ind-value">Components &nbsp; <b>{indicator_components(case, key)}</b></div>'
                          + ('<div class="aida-ind-desc" style="margin-top:-.3rem;font-size:.8rem;">Supplier '
                             'detail not reported in the financial statements: included in Other.</div>'
                             if parts and any(q is None for _, q in parts) else ""))

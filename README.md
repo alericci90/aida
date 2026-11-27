@@ -79,6 +79,7 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
           "key": "liquidita_su_attivo",
           "family": "Liquidity",
           "shown_in_dashboard": true,
+          "component_show": true,              // pastiglia "Components" nella riga dell'indicatore: true | false
           "value", "segment_median", "portfolio_percentile",
           "sub_index": {"pd", "segment_mean_pd", "risk_percentile", "class"},
           "history": {"years", "values"}
@@ -125,4 +126,6 @@ configurazione in `objects.INDICATOR_BREAKDOWN`. Fornitori a 0 con debiti a brev
 
 Ogni riga di Indicator Results ha, sotto valore e mediana, la pastiglia "Components" (ultimo bilancio, o gli esercizi indicati) con le grandezze di bilancio
 da cui nasce l'indicatore (configurazione in `objects.INDICATOR_COMPONENTS`). Per clca il "di cui" banche / fornitori /
-altri segue tra parentesi nella stessa pastiglia. Tutto calcolato dalla dashboard su `items_eur` e `ratios`: il json non cambia.
+altri segue tra parentesi nella stessa pastiglia. Tutto calcolato dalla dashboard su `items_eur` e `ratios`. La pastiglia si accende o spegne per indicatore con la chiave
+`component_show` del json (presente in tutti gli indicatori; oggi false per Sharp rise in quick ratio, EBITDA on assets
+change (2Y) e Company age, elenco in `objects.COMPONENT_HIDDEN`).

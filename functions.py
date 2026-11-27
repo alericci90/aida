@@ -7,7 +7,7 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1630"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1700"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
