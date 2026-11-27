@@ -15,7 +15,7 @@
 #  class} e history {years, values}. Internamente sono indicizzati
 #  per key, che richiama i metadati in objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1300"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
@@ -58,6 +58,7 @@ def _to_internal(c: dict) -> dict:
         customer_type=app_["customer_type"], name=comp["name"], sector=comp["sector"],
         ateco_2dgt=comp["ateco_division"], size_class=comp["size_class"], cluster=comp["segment"]["key"],
         years=fs["years"], financials_eur=fs["items_eur"], ratio_history=fs["ratios"],
+        context_ratios=fs["context_ratios"],
         lfi=dict(pd=lfi["pd"], pd_low=lfi["pd_band_90"]["low"], pd_high=lfi["pd_band_90"]["high"],
                  cluster_pd_mean=lfi["segment"]["pd_mean"], pd_pct_cluster=lfi["segment"]["pd_percentile"],
                  pd_pct_portfolio=lfi["portfolio"]["pd_percentile"], n_missing_core=lfi["missing_indicators"],

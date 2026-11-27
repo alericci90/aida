@@ -18,7 +18,7 @@
 #      registrata in logs/ai_analyst.jsonl.
 #   7. Chiavi di session_state con prefisso "lfi_ai_".
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1300"          # versione del mock-up: deve coincidere con app.py
 
 import hashlib
 import html
@@ -28,15 +28,15 @@ from pathlib import Path
 
 import streamlit as st
 
-from functions import NA, fmt_customer, fmt_eur, fmt_pct, fmt_ratio, fmt_value, ordinal
+from functions import NA, fmt_context, fmt_customer, fmt_eur, fmt_pct, fmt_ratio, fmt_value, ordinal
 from lfi_engine import indicator_class, lfi_class, load_portfolio, statement_age_months
-from objects import (AREAS, BAND_LABELS, CLUSTER_LABELS, CUSTOMER_FIELDS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS, LFI_CLASS_CUTS,
+from objects import (AREAS, BAND_LABELS, CLUSTER_LABELS, CONTEXT_RATIOS, CUSTOMER_FIELDS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS, LFI_CLASS_CUTS,
                      LFI_CLASSES_PROVISIONAL, MODEL_INFO, OVERRIDE_NEGATIVE_EQUITY)
 
 MAX_TURNS = 12                  # turni domanda / risposta inviati all'LLM (i dati del caso restano sempre)
 MAX_QUESTION_CHARS = 1500
 LOG_PATH = Path(__file__).resolve().parent / "logs" / "ai_analyst.jsonl"
-PROMPT_VERSION = "lfi-2026-11-18h"
+PROMPT_VERSION = "lfi-2026-11-27a"
 
 
 # =====================================================
@@ -63,6 +63,7 @@ The LFI is a statistical model estimated on {MODEL_INFO['sample']}. It uses only
 - The risk class goes from 1 (lowest risk) to {n} (highest risk) and is assigned from the PD. {override}
 - A value that looks good in accounting terms can still carry a high risk class, and the reverse, because the class follows the relation between that indicator and default observed in the Leasys portfolio. When the two readings differ, report both and say which one the model uses.
 - What the model does not use: payment behaviour, existing exposure towards Leasys (even when the case data report them), group or shareholder support, events after the latest statement date, the size of the contract requested. Mention these limits when they matter for the question.
+- The case data also contain a group "Context ratios (not in the LFI model)": six ratios (equity ratio, EBITDA margin, ROA, current ratio, net financial position / EBITDA, interest coverage) and five statement items (net income, financial expenses, bank debt, debts due beyond 12 months, cash flow). They do not enter the PD. Use them only to describe the financial statements; never use them to contradict, adjust or recompute the PD or the class. ROA and EBITDA margin in particular were left out of the model because on the Leasys sample they moved with default in the opposite direction to the expected one: comment on them as a description of the statements, not as drivers of risk. "n.s. (EBITDA ≤ 0)" and "No financial charges" mean that the ratio is not meaningful for that year: say so instead of reading a number into it.
 
 THE 11 INDICATORS
 Each line gives: name (family; area; whether high values raise risk or protect): formula. How to read it.
@@ -164,9 +165,22 @@ def build_case_block(case: dict, cls: dict, proposal: dict | None = None, custom
             L.append(f"{label.strip()} | " + " | ".join(fmt_eur(v) for v in fin[key]))
 
     L.append("")
+    L.append("CONTEXT RATIOS (NOT IN THE LFI MODEL: they do not enter the PD)")
+    L.append("Ratio (formula): latest statement value; segment median; values on the three statements")
+    for k, m in CONTEXT_RATIOS.items():
+        cr = case["context_ratios"][k]
+        vals, status = cr["values"], cr["status"]
+        L.append(f"{m['label']} ({m['formula']}): {fmt_context(vals[-1], status[-1], m['fmt'])}; segment median "
+                 f"{fmt_context(cr['segment_median'], 'ok', m['fmt'])}; " + ", ".join(
+                     f"{y} {fmt_context(v, s, m['fmt'])}" for y, v, s in zip(years, vals, status)))
+    for key, label in (("net_income", "Net income"), ("financial_expenses", "Financial expenses"),
+                       ("bank_debt", "Bank debt (within and beyond 12 months)"),
+                       ("long_term_debt", "Debts due beyond 12 months"), ("cash_flow", "Cash flow")):
+        L.append(f"{label}: " + ", ".join(f"{y} {fmt_eur(v)}" for y, v in zip(years, fin[key])))
+
+    L.append("")
     L.append("OTHER RATIOS (" + ", ".join(str(y) for y in years) + ")")
     rh = case["ratio_history"]
-    L.append("Equity / Total assets: " + ", ".join(fmt_pct(v, 1) for v in rh["equity_ratio"]))
     L.append("Quick ratio: " + ", ".join(fmt_ratio(v, 2) for v in rh["quick_ratio"]))
     L.append("EBITDA / Total assets: " + ", ".join(fmt_pct(v, 1) for v in rh["ebitda_su_attivo"]))
 

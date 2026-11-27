@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from objects import CLUSTER_LABELS, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
+from objects import CLUSTER_LABELS, CONTEXT_RATIOS, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 CORE = ["quick_ratio_aumento_estremo_lastbil", "eta_azienda", "asset_turnover_lastbil", "tfr_su_attivo_lastbil",
@@ -46,6 +46,7 @@ meta = ["fiscalCodeOrPIva", "id_bp", "atecoCerved_6dgt", "nuovo_sent_at_annomese
         "annobil_lastbil-2", "calib_pd_cal_tutte", "cluster_n"]
 cols = (meta + CORE + [f"contrib_core_{c}" for c in CORE] + [f"enc_core_{c}" for c in CORE]
         + [f"{v}_{l}" for v in ITEMS.values() for l in LAGS] + [f"{r}_{l}" for r in RATIO_HIST for l in LAGS]
+        + [f"{r}_{l}" for r in CONTEXT_RATIOS for l in LAGS]
         + [f"subcore_area_{a}_pct" for a in sorted(set(AREA.values()))]
         + [f"subscore_fam_{f}_pd" for f in FAMILY.values()] + ["oss_12m", "def_tot"])
 df = pd.read_parquet(SRC, columns=list(dict.fromkeys(cols)))
@@ -72,6 +73,12 @@ for c in CORE:      # posizione del valore grezzo dentro il segmento (cluster)
 sub_clus_mean = df.groupby("cluster")[[f"subscore_fam_{f}_pd" for f in FAMILY.values()]].mean()
 port_med = df[CORE].median()
 clus_med = df.groupby("cluster")[CORE].median()
+# Indici di contesto (non nel modello): mediana del segmento sull'ultimo bilancio. interest_coverage solo sulle pratiche
+# con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto 1e4, che non e' un valore); nfp_su_ebitda e' gia'
+# mancante con EBITDA <= 0.
+_ctx = df[[f"{r}_lastbil" for r in CONTEXT_RATIOS]].copy()
+_ctx.loc[~(df[f"{ITEMS['financial_expenses']}_lastbil"] > 0), "interest_coverage_lastbil"] = np.nan
+ctx_med = _ctx.groupby(df["cluster"]).median()
 
 rev = [f"{ITEMS['revenue']}_{l}" for l in LAGS]
 base = ((df["annobil_lastbil"] >= 2023) & (df["annobil_lastbil"] - df["annobil_lastbil-1"] == 1)
@@ -177,6 +184,24 @@ for n, (i, note) in enumerate(picked, 1):
                                                     r[f"{ITEMS['saldo_diversi']}_{l}"])) * 1000, 0) for l in LAGS]
     for k in ("mol", "saldo_diversi"):
         fin.pop(k)
+    # debiti verso banche entro + oltre 12 mesi (fillna(0) su ciascuna voce; n/a solo se mancano entrambe)
+    fin["bank_debt"] = [None if a is None and b is None else (a or 0) + (b or 0)
+                        for a, b in zip(fin["bank_debt_long"], fin["bank_debt_short"])]
+    ctx = {}
+    for k in CONTEXT_RATIOS:
+        vals, status = [], []
+        for j, l in enumerate(LAGS):
+            v = r[f"{k}_{l}"]
+            if k == "nfp_su_ebitda" and fin["ebitda"][j] is not None and fin["ebitda"][j] <= 0:
+                vals.append(None); status.append("ebitda_not_positive")
+            elif k == "interest_coverage" and not (fin["financial_expenses"][j] or 0) > 0:
+                vals.append(None); status.append("no_financial_charges")
+            elif pd.isna(v):
+                vals.append(None); status.append("not_available")
+            else:
+                vals.append(f(v)); status.append("ok")
+        ctx[k] = {"values": vals, "status": status,
+                  "segment_median": f(ctx_med.loc[r["cluster"], f"{k}_lastbil"])}
     ym = str(int(r["nuovo_sent_at_annomese"]))
     cases.append(dict(
         case_id=f"LFI-{n:02d}", note=note, scoring_month=f"{ym[:4]}-{ym[4:]}",
@@ -184,7 +209,7 @@ for n, (i, note) in enumerate(picked, 1):
         size_class="Revenue above EUR 5M" if r["cl_dime"] == "sopra 5 mln" else "Revenue below EUR 5M",
         cluster=r["cluster"], customer_type={"NUOVO": "New customer", "ATTIVO": "Active customer",
                                             "RITORNO": "Returning customer"}[r["Tipo_Cliente"]],
-        years=years, financials_eur=fin,
+        years=years, financials_eur=fin, context_ratios=ctx,
         ratio_history={k: [f(r[f"{k}_{l}"]) for l in LAGS] for k in RATIO_HIST},
         indicator_history=indicator_history(r, np.random.default_rng(7000 + n)),
         lfi=dict(xb=f(r["xb"]), pd_model=f(r["pd_hat"]), pd=f(r["pd_cal"]), pd_low=f(r["pd_cal_q_lo"]),
@@ -379,7 +404,8 @@ def to_output(c: dict) -> dict:
         "fleet": cust["fleet"],
         "financial_statements": {
             "years": c["years"], "items_eur": c["financials_eur"],
-            "ratios": {k: c["ratio_history"][k] for k in ("equity_ratio", "quick_ratio", "ebitda_su_attivo")}},
+            "ratios": {k: c["ratio_history"][k] for k in ("quick_ratio", "ebitda_su_attivo")},
+            "context_ratios": c["context_ratios"]},
         "lfi": {
             "pd": lfi["pd"], "pd_band_90": {"low": lfi["pd_low"], "high": lfi["pd_high"]},
             "class": {"from_pd": cls_pd, "final": final, "n_classes": len(LFI_CLASS_CUTS) + 1,

@@ -223,14 +223,14 @@
       -1317000.0,
       -33000.0,
       1625000.0
+     ],
+     "bank_debt": [
+      2932000.0,
+      2118000.0,
+      1802000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.147245,
-      0.132357,
-      0.209837
-     ],
      "quick_ratio": [
       1.307385,
       0.913153,
@@ -241,6 +241,86 @@
       -0.005085,
       0.236467
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.147245,
+       0.132357,
+       0.209837
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.293008
+     },
+     "ebitda_margin": {
+      "values": [
+       -0.253269,
+       -0.006661,
+       0.235132
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.079363
+     },
+     "roa": {
+      "values": [
+       -0.249282,
+       -0.005085,
+       0.164581
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.050661
+     },
+     "current_ratio": {
+      "values": [
+       1.348731,
+       0.993077,
+       1.02895
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.455927
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       null,
+       null,
+       0.220308
+      ],
+      "status": [
+       "ebitda_not_positive",
+       "ebitda_not_positive",
+       "ok"
+      ],
+      "segment_median": 0.314545
+     },
+     "interest_coverage": {
+      "values": [
+       -9.755556,
+       -0.286957,
+       8.125
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 11.454907
+     }
     }
    },
    "lfi": {
@@ -724,14 +804,14 @@
       484000.0,
       341000.0,
       379000.0
+     ],
+     "bank_debt": [
+      0,
+      168000.0,
+      216000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.438186,
-      0.484848,
-      0.49726
-     ],
      "quick_ratio": [
       2.03,
       2.218992,
@@ -742,6 +822,86 @@
       0.206667,
       0.188839
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.438186,
+       0.484848,
+       0.49726
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.245902
+     },
+     "ebitda_margin": {
+      "values": [
+       0.183472,
+       0.116701,
+       0.120165
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.091959
+     },
+     "roa": {
+      "values": [
+       0.337966,
+       0.186061,
+       0.165919
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.071942
+     },
+     "current_ratio": {
+      "values": [
+       2.03,
+       2.218992,
+       2.291946
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.476636
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       -0.873967,
+       -0.513196,
+       -0.575198
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.615385
+     },
+     "interest_coverage": {
+      "values": [
+       161.333333,
+       17.05,
+       9.973684
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 12.333333
+     }
     }
    },
    "lfi": {
@@ -1225,14 +1385,14 @@
       191000.0,
       145000.0,
       929000.0
+     ],
+     "bank_debt": [
+      595000.0,
+      651000.0,
+      544000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.074559,
-      0.04746,
-      0.087364
-     ],
      "quick_ratio": [
       1.202121,
       1.028971,
@@ -1243,6 +1403,86 @@
       0.040244,
       0.202397
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.074559,
+       0.04746,
+       0.087364
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.26216
+     },
+     "ebitda_margin": {
+      "values": [
+       0.034988,
+       0.015274,
+       0.077604
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.052188
+     },
+     "roa": {
+      "values": [
+       0.056484,
+       0.025257,
+       0.167538
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.06499
+     },
+     "current_ratio": {
+      "values": [
+       1.217717,
+       1.059646,
+       1.11711
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.483243
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       2.356021,
+       0.641379,
+       -0.484392
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.028345
+     },
+     "interest_coverage": {
+      "values": [
+       13.642857,
+       6.904762,
+       29.967742
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 11.145677
+     }
     }
    },
    "lfi": {
@@ -1726,14 +1966,14 @@
       7000.0,
       4000.0,
       10000.0
+     ],
+     "bank_debt": [
+      0,
+      1000.0,
+      1000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      -0.034653,
-      -0.028796,
-      -0.011019
-     ],
      "quick_ratio": [
       0.781003,
       0.979592,
@@ -1744,6 +1984,86 @@
       0.010471,
       0.027548
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       -0.034653,
+       -0.028796,
+       -0.011019
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.19333
+     },
+     "ebitda_margin": {
+      "values": [
+       0.057851,
+       0.030303,
+       0.070922
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.080105
+     },
+     "roa": {
+      "values": [
+       0.017327,
+       0.010471,
+       0.024793
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.052242
+     },
+     "current_ratio": {
+      "values": [
+       1.063325,
+       1.295918,
+       1.363985
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.328076
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       -1.857143,
+       -1.25,
+       -0.8
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.30176
+     },
+     "interest_coverage": {
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "status": [
+       "no_financial_charges",
+       "no_financial_charges",
+       "no_financial_charges"
+      ],
+      "segment_median": 8.769231
+     }
     }
    },
    "lfi": {
@@ -2227,14 +2547,14 @@
       3170000.0,
       4972000.0,
       5743000.0
+     ],
+     "bank_debt": [
+      1618000.0,
+      9346000.0,
+      14149000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.163941,
-      0.153144,
-      0.180582
-     ],
      "quick_ratio": [
       1.160578,
       1.389086,
@@ -2245,6 +2565,86 @@
       0.141399,
       0.138982
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.163941,
+       0.153144,
+       0.180582
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.205882
+     },
+     "ebitda_margin": {
+      "values": [
+       0.121465,
+       0.103385,
+       0.10826
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.086598
+     },
+     "roa": {
+      "values": [
+       0.232928,
+       0.127464,
+       0.129229
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.080556
+     },
+     "current_ratio": {
+      "values": [
+       1.189877,
+       1.396214,
+       1.404627
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.367733
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       -0.082334,
+       1.615849,
+       1.529862
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.354037
+     },
+     "interest_coverage": {
+      "values": [
+       34.086022,
+       2.04862,
+       2.526617
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 9.0
+     }
     }
    },
    "lfi": {
@@ -2728,14 +3128,14 @@
       108000.0,
       804000.0,
       775000.0
+     ],
+     "bank_debt": [
+      664000.0,
+      511000.0,
+      379000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.071856,
-      0.201167,
-      0.166103
-     ],
      "quick_ratio": [
       0.43956,
       0.337811,
@@ -2746,6 +3146,86 @@
       0.31284,
       0.201456
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.071856,
+       0.201167,
+       0.166103
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.218771
+     },
+     "ebitda_margin": {
+      "values": [
+       0.07611,
+       0.268627,
+       0.12396
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.08311
+     },
+     "roa": {
+      "values": [
+       0.064671,
+       0.235798,
+       0.0915
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.052202
+     },
+     "current_ratio": {
+      "values": [
+       0.53602,
+       0.337811,
+       0.571825
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.288861
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       3.277778,
+       0.048507,
+       -0.410323
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.714286
+     },
+     "interest_coverage": {
+      "values": [
+       18.0,
+       53.6,
+       77.5
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 8.756098
+     }
     }
    },
    "lfi": {
@@ -3229,14 +3709,14 @@
       24000.0,
       29000.0,
       45000.0
+     ],
+     "bank_debt": [
+      0,
+      33000.0,
+      40000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.164773,
-      0.106383,
-      0.199446
-     ],
      "quick_ratio": [
       0.518868,
       0.056522,
@@ -3247,6 +3727,86 @@
       0.102837,
       0.124654
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.164773,
+       0.106383,
+       0.199446
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.196704
+     },
+     "ebitda_margin": {
+      "values": [
+       0.134831,
+       0.125,
+       0.2
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.064449
+     },
+     "roa": {
+      "values": [
+       0.136364,
+       0.102837,
+       0.121884
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.059574
+     },
+     "current_ratio": {
+      "values": [
+       1.660377,
+       1.226087,
+       1.337079
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.360604
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       -0.333333,
+       1.103448,
+       0.533333
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.580476
+     },
+     "interest_coverage": {
+      "values": [
+       null,
+       9.666667,
+       11.25
+      ],
+      "status": [
+       "no_financial_charges",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 8.5
+     }
     }
    },
    "lfi": {
@@ -3730,14 +4290,14 @@
       33000.0,
       56000.0,
       13000.0
+     ],
+     "bank_debt": [
+      44000.0,
+      39000.0,
+      63000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.176623,
-      0.21645,
-      0.185111
-     ],
      "quick_ratio": [
       1.131783,
       1.275641,
@@ -3748,6 +4308,86 @@
       0.121212,
       0.026157
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.176623,
+       0.21645,
+       0.185111
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.196704
+     },
+     "ebitda_margin": {
+      "values": [
+       0.073826,
+       0.09396,
+       0.023381
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.064449
+     },
+     "roa": {
+      "values": [
+       0.072727,
+       0.11039,
+       0.012072
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.059574
+     },
+     "current_ratio": {
+      "values": [
+       1.372093,
+       1.371795,
+       2.842767
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.360604
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       -0.393939,
+       -0.196429,
+       4.307692
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.580476
+     },
+     "interest_coverage": {
+      "values": [
+       16.5,
+       28.0,
+       2.166667
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 8.5
+     }
     }
    },
    "lfi": {
@@ -4231,14 +4871,14 @@
       204000.0,
       93000.0,
       73000.0
+     ],
+     "bank_debt": [
+      160000.0,
+      629000.0,
+      220000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.205761,
-      0.125452,
-      0.146407
-     ],
      "quick_ratio": [
       1.516291,
       1.117188,
@@ -4249,6 +4889,86 @@
       0.056092,
       0.049026
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.205761,
+       0.125452,
+       0.146407
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.179109
+     },
+     "ebitda_margin": {
+      "values": [
+       0.119298,
+       0.039625,
+       0.032691
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.072912
+     },
+     "roa": {
+      "values": [
+       0.186214,
+       0.032569,
+       0.037609
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.05867
+     },
+     "current_ratio": {
+      "values": [
+       1.516291,
+       1.125,
+       1.157038
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.214016
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       0.573529,
+       6.032258,
+       2.589041
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.32
+     },
+     "interest_coverage": {
+      "values": [
+       204.0,
+       31.0,
+       4.294118
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 11.333333
+     }
     }
    },
    "lfi": {
@@ -4732,14 +5452,14 @@
       47000.0,
       14000.0,
       -26000.0
+     ],
+     "bank_debt": [
+      0,
+      0,
+      7000.0
      ]
     },
     "ratios": {
-     "equity_ratio": [
-      0.1275,
-      0.195965,
-      0.352632
-     ],
      "quick_ratio": [
       0.84438,
       0.858696,
@@ -4750,6 +5470,86 @@
       0.040346,
       -0.068421
      ]
+    },
+    "context_ratios": {
+     "equity_ratio": {
+      "values": [
+       0.1275,
+       0.195965,
+       0.352632
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.205882
+     },
+     "ebitda_margin": {
+      "values": [
+       0.058677,
+       0.026871,
+       -0.090278
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.086598
+     },
+     "roa": {
+      "values": [
+       0.0425,
+       0.037464,
+       -0.152632
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.080556
+     },
+     "current_ratio": {
+      "values": [
+       0.84438,
+       0.858696,
+       1.246914
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 1.367733
+     },
+     "nfp_su_ebitda": {
+      "values": [
+       -1.574468,
+       -1.428571,
+       null
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ebitda_not_positive"
+      ],
+      "segment_median": -0.354037
+     },
+     "interest_coverage": {
+      "values": [
+       15.666667,
+       7.0,
+       -6.5
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 9.0
+     }
     }
    },
    "lfi": {

@@ -7,14 +7,14 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1300"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
 import plotly.graph_objects as go
 
 from lfi_engine import class_color, indicator_class
-from objects import AREAS, BAND_LABELS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
+from objects import AREAS, BAND_LABELS, CONTEXT_STATUS_TEXT, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
 from style import chart_colors
 
 NA = "n/a"
@@ -61,7 +61,17 @@ def fmt_value(x, kind: str) -> str:
         return fmt_ratio(x, 3, signed=True)
     if kind == "years":
         return NA if _missing(x) else f"{x:.1f} years"
+    if kind == "multiple":
+        return NA if _missing(x) else f"{x:,.2f}x"
     return fmt_ratio(x, 3)
+
+
+def fmt_context(x, status: str, kind: str) -> str:
+    """Valore di un indice di contesto (objects.CONTEXT_RATIOS) con il suo stato: i casi non significativi sono
+    scritti in parole ("n.s. (EBITDA ≤ 0)", "No financial charges"), mai come numero."""
+    if status != "ok":
+        return CONTEXT_STATUS_TEXT.get(status, NA)
+    return fmt_pct(x, 1) if kind == "pct" else fmt_value(x, kind)
 
 
 def fmt_driver(d) -> str:
@@ -221,8 +231,8 @@ def sparkline(values, years, kind: str = "ratio", reference=None, reference_labe
     """Andamento su tre esercizi. kind = formato dei valori ("ratio" | "pct" | "eur" | "class").
     reference = valore del segmento di riferimento, disegnato come linea tratteggiata; y_range = [min, max]."""
     cc = chart_colors()
-    tickformat = {"pct": ".1%", "eur": ",.0f", "class": "d"}.get(kind, ".3f")
-    hover = {"pct": "%{y:.1%}", "eur": "€%{y:,.0f}", "class": "Class %{y}"}.get(kind, "%{y:.3f}")
+    tickformat = {"pct": ".1%", "eur": ",.0f", "class": "d", "multiple": ".2f"}.get(kind, ".3f")
+    hover = {"pct": "%{y:.1%}", "eur": "€%{y:,.0f}", "class": "Class %{y}", "multiple": "%{y:.2f}x"}.get(kind, "%{y:.3f}")
     fig = go.Figure()
     fig.add_trace(go.Scatter(
         x=years, y=values, mode="lines+markers", connectgaps=False,
@@ -234,7 +244,7 @@ def sparkline(values, years, kind: str = "ratio", reference=None, reference_labe
     layout.update(
         xaxis=dict(title="", tickmode="array", tickvals=years, tickfont=dict(size=10, color=cc["tick"]),
                    showgrid=False, showline=True, linewidth=1, linecolor=cc["axis"], zeroline=False),
-        yaxis=dict(title="", tickformat=tickformat, tickfont=dict(size=10, color=cc["tick"]), showgrid=True,
+        yaxis=dict(title="", tickformat=tickformat, ticksuffix="x" if kind == "multiple" else "", tickfont=dict(size=10, color=cc["tick"]), showgrid=True,
                    gridcolor=cc["grid"], showline=False, zeroline=False),
     )
     if y_range is not None:

@@ -9,7 +9,7 @@ Per l'AI Analyst servono `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE
 
 | File | Contenuto |
 |---|---|
-| `app.py` | Stesso template della versione precedente: Data Input, Customer Data, Financial Statement Indicators, Integrated Score (LFI), Indicator Results (10 indicatori), Radar con tabella sintetica, AI Analyst, PDF |
+| `app.py` | Stesso template della versione precedente: Data Input, Customer Data, Financial Statement Indicators (12 + 5 card di voci e blocco "Other financial ratios – not used in the LFI model" con 6 indici di contesto), Integrated Score (LFI), Indicator Results (10 indicatori), Radar con tabella sintetica, AI Analyst, PDF |
 | `objects.py` | Metadati: scala delle classi LFI (`LFI_CLASS_CUTS`), classi degli indicatori (`IND_CLASS_CUTS_PCT`), override, indicatori, campi cliente, scheda del modello |
 | `lfi_engine.py` | **Unico modulo che legge l'output del modello** e lo traduce nel formato interno della dashboard; classi di rischio |
 | `functions.py` | Formattazione dei numeri, grafici, PDF |
@@ -56,7 +56,14 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
       "financial_statements": {
         "years": [t-2, t-1, t],
         "items_eur": { "<voce>": [t-2, t-1, t] },
-        "ratios": {"equity_ratio", "quick_ratio", "ebitda_su_attivo"}
+        "ratios": {"quick_ratio", "ebitda_su_attivo"},
+        "context_ratios": {                      // indici di contesto, NON nel modello LFI
+          "<equity_ratio | ebitda_margin | roa | current_ratio | nfp_su_ebitda | interest_coverage>": {
+            "values": [t-2, t-1, t],             // null se lo stato non e' "ok"
+            "status": ["ok | ebitda_not_positive | no_financial_charges | not_available", ...],
+            "segment_median": 0.0
+          }
+        }
       },
       "lfi": {
         "pd", "pd_band_90": {"low", "high"},
@@ -93,3 +100,13 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
 - **Simulati da `tools/build_cases.py` (realistici, non reali; seed fisso)**: nome e partita IVA (codice ufficio 999, inesistente); rapporti con Leasys e flotta, coerenti con la classe LFI, il tipo di cliente e l'eta' dell'azienda. Il json non contiene marcatori di simulazione: e' scritto come l'output reale di produzione.
 - **Trend a 3 anni dello score integrato**: PD del modello sulle pratiche precedenti della stessa azienda: reale per 28 punti su 30, 2 simulati.
 - **Grafici a 3 anni degli indicatori**: mostrano l'indicatore stesso. Sui 10 casi 191 valori su 200 sono reali (2 ricalcolati dalle voci di bilancio), 9 simulati.
+
+## Indici di contesto (non nel modello LFI)
+
+Blocco in fondo a "Financial Statement Indicators": equity_ratio, ebitda_margin, roa, current_ratio, nfp_su_ebitda,
+interest_coverage, con nomi e formule di ratios.py e valori dalle colonne `<indice>_lastbil`, `_lastbil-1`,
+`_lastbil-2` del parquet. Nessun box di rischio 1-5, nessun radar. Mediana del segmento sull'ultimo bilancio;
+per interest_coverage calcolata solo sulle pratiche con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto
+1e4). Casi non significativi: nfp_su_ebitda con EBITDA <= 0 -> "n.s. (EBITDA ≤ 0)"; interest_coverage con oneri
+finanziari nulli o mancanti -> "No financial charges"; valore mancante -> "n/a". La card "Bank Debt" e' la somma dei
+debiti verso banche entro e oltre 12 mesi (voce `bank_debt` in `items_eur`).

@@ -14,7 +14,7 @@
 # Tagli ufficiali forniti dall'utente il 18/11/2026: 5 soglie sulla PD calibrata (pd_cal) -> 6 classi.
 # Ogni valore e' l'estremo superiore della classe (PD < soglia); l'ultima classe non ha tetto.
 # Il numero di classi e' len(LFI_CLASS_CUTS) + 1: cambiando la lista tutto il resto si adegua.
-MOCKUP_BUILD = "2026-11-27.1100"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-11-27.1300"          # versione del mock-up: deve coincidere con app.py
 
 LFI_CLASS_CUTS = [0.006187781657340546, 0.015126294306543511, 0.03135440708411206, 0.051596325904445246,
                   0.08868207243027773]
@@ -201,7 +201,37 @@ FINANCIAL_CARDS = [
     ("inventories", "Inventories"), ("liquidity", "Liquidity"), ("current_liabilities", "Current Liabilities"),
     ("short_term_debt", "Debts Due Within 12 Months"), ("severance_provision", "Severance Provision (TFR)"),
     ("revenue", "Revenues"), ("ebitda", "EBITDA"), ("pre_tax_result", "Pre-tax Result"), ("taxes", "Taxes"),
+    # voci di contesto (27/11/2026): non entrano nel modello LFI
+    ("net_income", "Net Income"), ("financial_expenses", "Financial Expenses"),
+    ("bank_debt", "Bank Debt"),                                  # debiti verso banche entro + oltre 12 mesi
+    ("long_term_debt", "Debts Due Beyond 12 Months"), ("cash_flow", "Cash Flow"),
 ]
+
+# ---------------------------------------------------------------------------
+# INDICI DI CONTESTO: NON ENTRANO NEL MODELLO LFI (blocco "Other financial ratios" in Financial Statement Indicators)
+# ---------------------------------------------------------------------------
+# Nomi e formule di ratios.py; valori dalle colonne <chiave>_lastbil, _lastbil-1, _lastbil-2 del parquet.
+# fmt: pct (percentuale) | multiple (x). trend_good: verso favorevole nella lettura di bilancio.
+# Niente classe di rischio 1-5: quelle classi vengono dai sotto-indici del modello, che qui non esistono.
+CONTEXT_RATIOS = {
+    "equity_ratio": dict(label="Equity ratio", family="Leverage", fmt="pct", trend_good="up",
+                         formula="Equity / Total assets"),
+    "ebitda_margin": dict(label="EBITDA margin", family="Profitability", fmt="pct", trend_good="up",
+                          formula="EBITDA / Revenue  ·  EBITDA = gross operating margin + other income/charges"),
+    "roa": dict(label="Return on assets (ROA)", family="Profitability", fmt="pct", trend_good="up",
+                formula="EBIT / Total assets  ·  EBIT = operating result before financial items"),
+    "current_ratio": dict(label="Current ratio", family="Liquidity", fmt="multiple", trend_good="up",
+                          formula="Current assets / Current liabilities"),
+    "nfp_su_ebitda": dict(label="Net financial position / EBITDA", family="Debt sustainability", fmt="multiple",
+                          trend_good="down",
+                          formula="(Bank debt beyond 12 months + Bank debt within 12 months − Liquidity) / EBITDA"
+                                  "  ·  only if EBITDA > 0"),
+    "interest_coverage": dict(label="Interest coverage", family="Debt sustainability", fmt="multiple",
+                              trend_good="up", formula="EBITDA / Financial expenses"),
+}
+# Stato di ciascun valore in lfi_output.json (financial_statements.context_ratios.<chiave>.status)
+CONTEXT_STATUS_TEXT = {"ebitda_not_positive": "n.s. (EBITDA ≤ 0)", "no_financial_charges": "No financial charges",
+                       "not_available": "n/a"}
 
 # Card "Customer Data": tre gruppi, in quest'ordine. (gruppo, chiave nelle sezioni company / relationship / fleet di lfi_output.json, etichetta, formato)
 # formato: eur | int | date | text. Nel mock-up i valori sono simulati da tools/build_cases.py.
