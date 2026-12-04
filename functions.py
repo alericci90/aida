@@ -7,7 +7,7 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-11-27.1700"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-04.1030"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
@@ -66,9 +66,12 @@ def fmt_value(x, kind: str) -> str:
     return fmt_ratio(x, 3)
 
 
-def fmt_context(x, status: str, kind: str) -> str:
+def fmt_context(x, status: str, kind: str, key: str = "") -> str:
     """Valore di un indice di contesto (objects.CONTEXT_RATIOS) con il suo stato: i casi non significativi sono
-    scritti in parole ("n.s. (EBITDA ≤ 0)", "No financial charges"), mai come numero."""
+    scritti in parole ("n.s. (EBIT ≤ 0)", "No financial charges", "Net cash"), mai come numero. PFN / EBIT con PFN
+    negativa (piu' liquidita' che debiti bancari) e' "Net cash", non un multiplo negativo."""
+    if status == "ok" and key == "nfp_su_ebit" and not _missing(x) and x < 0:
+        status = "net_cash"
     if status != "ok":
         return CONTEXT_STATUS_TEXT.get(status, NA)
     return fmt_pct(x, 1) if kind == "pct" else fmt_value(x, kind)
@@ -267,7 +270,7 @@ def context_ratio_table(case: dict, neg_color: str) -> str:
         cells = []
         for v, s in zip(cr["values"], cr["status"]):
             style = f" style='color:{neg_color};font-weight:600;'" if key == "equity_ratio" and s == "ok" and v < 0 else ""
-            cells.append(f"<td class='num'{style}>{fmt_context(v, s, m['fmt'])}</td>")
+            cells.append(f"<td class='num'{style}>{fmt_context(v, s, m['fmt'], key)}</td>")
         label = (f"{m['label']}<div style='font-size:.72rem;opacity:.65;line-height:1.3;'>{m['formula']}</div>")
         rows.append(f"<tr><td>{label}</td>{''.join(cells)}</tr>")
     return (f"<table class='lfi-table'><thead><tr><th>Ratio</th>{head}</tr></thead>"

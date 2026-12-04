@@ -261,18 +261,57 @@
       ],
       "segment_median": 0.293008
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       -0.253269,
-       -0.006661,
-       0.235132
+       1.348731,
+       0.993077,
+       1.02895
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.079363
+      "segment_median": 1.455927
+     },
+     "nfp_su_ebit": {
+      "values": [
+       null,
+       null,
+       0.316534
+      ],
+      "status": [
+       "ebit_not_positive",
+       "ebit_not_positive",
+       "ok"
+      ],
+      "segment_median": 0.357403
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       -0.308654,
+       -0.417239,
+       -0.051801
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.026855
+     },
+     "interest_coverage": {
+      "values": [
+       -9.755556,
+       -0.286957,
+       8.125
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 11.454907
      },
      "roa": {
       "values": [
@@ -287,44 +326,18 @@
       ],
       "segment_median": 0.050661
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       1.348731,
-       0.993077,
-       1.02895
+       -0.253269,
+       -0.006661,
+       0.235132
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.455927
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       null,
-       null,
-       0.220308
-      ],
-      "status": [
-       "ebitda_not_positive",
-       "ebitda_not_positive",
-       "ok"
-      ],
-      "segment_median": 0.314545
-     },
-     "interest_coverage": {
-      "values": [
-       -9.755556,
-       -0.286957,
-       8.125
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 11.454907
+      "segment_median": 0.079363
      }
     }
    },
@@ -858,18 +871,57 @@
       ],
       "segment_median": 0.245902
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.183472,
-       0.116701,
-       0.120165
+       2.03,
+       2.218992,
+       2.291946
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.091959
+      "segment_median": 1.476636
+     },
+     "nfp_su_ebit": {
+      "values": [
+       -0.915584,
+       -0.570033,
+       -0.654655
+      ],
+      "status": [
+       "net_cash",
+       "net_cash",
+       "net_cash"
+      ],
+      "segment_median": -0.780976
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       0.160349,
+       0.05989,
+       0.069119
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.060853
+     },
+     "interest_coverage": {
+      "values": [
+       161.333333,
+       17.05,
+       9.973684
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 12.333333
      },
      "roa": {
       "values": [
@@ -884,44 +936,18 @@
       ],
       "segment_median": 0.071942
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       2.03,
-       2.218992,
-       2.291946
+       0.183472,
+       0.116701,
+       0.120165
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.476636
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       -0.873967,
-       -0.513196,
-       -0.575198
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": -0.615385
-     },
-     "interest_coverage": {
-      "values": [
-       161.333333,
-       17.05,
-       9.973684
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 12.333333
+      "segment_median": 0.091959
      }
     }
    },
@@ -1455,18 +1481,57 @@
       ],
       "segment_median": 0.26216
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.034988,
-       0.015274,
-       0.077604
+       1.217717,
+       1.059646,
+       1.11711
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.052188
+      "segment_median": 1.483243
+     },
+     "nfp_su_ebit": {
+      "values": [
+       3.6,
+       1.021978,
+       -0.585176
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "net_cash"
+      ],
+      "segment_median": 0.033445
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       -0.082433,
+       -0.009797,
+       0.037591
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.00167
+     },
+     "interest_coverage": {
+      "values": [
+       13.642857,
+       6.904762,
+       29.967742
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 11.145677
      },
      "roa": {
       "values": [
@@ -1481,44 +1546,18 @@
       ],
       "segment_median": 0.06499
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       1.217717,
-       1.059646,
-       1.11711
+       0.034988,
+       0.015274,
+       0.077604
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.483243
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       2.356021,
-       0.641379,
-       -0.484392
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 0.028345
-     },
-     "interest_coverage": {
-      "values": [
-       13.642857,
-       6.904762,
-       29.967742
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 11.145677
+      "segment_median": 0.052188
      }
     }
    },
@@ -2052,18 +2091,57 @@
       ],
       "segment_median": 0.19333
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.057851,
-       0.030303,
-       0.070922
+       1.063325,
+       1.295918,
+       1.363985
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.080105
+      "segment_median": 1.328076
+     },
+     "nfp_su_ebit": {
+      "values": [
+       -1.857143,
+       -1.25,
+       -0.888889
+      ],
+      "status": [
+       "net_cash",
+       "net_cash",
+       "net_cash"
+      ],
+      "segment_median": -0.416667
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       0.107438,
+       0.037879,
+       0.056738
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.02924
+     },
+     "interest_coverage": {
+      "values": [
+       null,
+       null,
+       null
+      ],
+      "status": [
+       "no_financial_charges",
+       "no_financial_charges",
+       "no_financial_charges"
+      ],
+      "segment_median": 8.769231
      },
      "roa": {
       "values": [
@@ -2078,44 +2156,18 @@
       ],
       "segment_median": 0.052242
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       1.063325,
-       1.295918,
-       1.363985
+       0.057851,
+       0.030303,
+       0.070922
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.328076
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       -1.857143,
-       -1.25,
-       -0.8
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": -0.30176
-     },
-     "interest_coverage": {
-      "values": [
-       null,
-       null,
-       null
-      ],
-      "status": [
-       "no_financial_charges",
-       "no_financial_charges",
-       "no_financial_charges"
-      ],
-      "segment_median": 8.769231
+      "segment_median": 0.080105
      }
     }
    },
@@ -2649,18 +2701,57 @@
       ],
       "segment_median": 0.205882
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.121465,
-       0.103385,
-       0.10826
+       1.189877,
+       1.396214,
+       1.404627
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.086598
+      "segment_median": 1.367733
+     },
+     "nfp_su_ebit": {
+      "values": [
+       -0.086855,
+       1.792503,
+       1.645318
+      ],
+      "status": [
+       "net_cash",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.416667
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       0.010001,
+       -0.167055,
+       -0.165624
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.036648
+     },
+     "interest_coverage": {
+      "values": [
+       34.086022,
+       2.04862,
+       2.526617
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 9.0
      },
      "roa": {
       "values": [
@@ -2675,44 +2766,18 @@
       ],
       "segment_median": 0.080556
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       1.189877,
-       1.396214,
-       1.404627
+       0.121465,
+       0.103385,
+       0.10826
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.367733
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       -0.082334,
-       1.615849,
-       1.529862
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": -0.354037
-     },
-     "interest_coverage": {
-      "values": [
-       34.086022,
-       2.04862,
-       2.526617
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 9.0
+      "segment_median": 0.086598
      }
     }
    },
@@ -3246,18 +3311,57 @@
       ],
       "segment_median": 0.218771
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.07611,
-       0.268627,
-       0.12396
+       0.53602,
+       0.337811,
+       0.571825
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.08311
+      "segment_median": 1.288861
+     },
+     "nfp_su_ebit": {
+      "values": [
+       3.277778,
+       0.064356,
+       -0.903409
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "net_cash"
+      ],
+      "segment_median": -1.0
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       -0.249471,
+       -0.01303,
+       0.050864
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.076923
+     },
+     "interest_coverage": {
+      "values": [
+       18.0,
+       53.6,
+       77.5
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 8.756098
      },
      "roa": {
       "values": [
@@ -3272,44 +3376,18 @@
       ],
       "segment_median": 0.052202
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       0.53602,
-       0.337811,
-       0.571825
+       0.07611,
+       0.268627,
+       0.12396
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.288861
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       3.277778,
-       0.048507,
-       -0.410323
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": -0.714286
-     },
-     "interest_coverage": {
-      "values": [
-       18.0,
-       53.6,
-       77.5
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 8.756098
+      "segment_median": 0.08311
      }
     }
    },
@@ -3843,18 +3921,57 @@
       ],
       "segment_median": 0.196704
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.134831,
-       0.125,
-       0.2
+       1.660377,
+       1.226087,
+       1.337079
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.064449
+      "segment_median": 1.360604
+     },
+     "nfp_su_ebit": {
+      "values": [
+       -0.333333,
+       1.103448,
+       0.545455
+      ],
+      "status": [
+       "net_cash",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.736553
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       0.044944,
+       -0.137931,
+       -0.106667
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.041968
+     },
+     "interest_coverage": {
+      "values": [
+       null,
+       9.666667,
+       11.25
+      ],
+      "status": [
+       "no_financial_charges",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 8.5
      },
      "roa": {
       "values": [
@@ -3869,44 +3986,18 @@
       ],
       "segment_median": 0.059574
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       1.660377,
-       1.226087,
-       1.337079
+       0.134831,
+       0.125,
+       0.2
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.360604
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       -0.333333,
-       1.103448,
-       0.533333
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": -0.580476
-     },
-     "interest_coverage": {
-      "values": [
-       null,
-       9.666667,
-       11.25
-      ],
-      "status": [
-       "no_financial_charges",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 8.5
+      "segment_median": 0.064449
      }
     }
    },
@@ -4440,18 +4531,57 @@
       ],
       "segment_median": 0.196704
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.073826,
-       0.09396,
-       0.023381
+       1.372093,
+       1.371795,
+       2.842767
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.064449
+      "segment_median": 1.360604
+     },
+     "nfp_su_ebit": {
+      "values": [
+       -0.464286,
+       -0.215686,
+       9.333333
+      ],
+      "status": [
+       "net_cash",
+       "net_cash",
+       "ok"
+      ],
+      "segment_median": -0.736553
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       0.029083,
+       0.018456,
+       -0.100719
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.041968
+     },
+     "interest_coverage": {
+      "values": [
+       16.5,
+       28.0,
+       2.166667
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 8.5
      },
      "roa": {
       "values": [
@@ -4466,44 +4596,18 @@
       ],
       "segment_median": 0.059574
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       1.372093,
-       1.371795,
-       2.842767
+       0.073826,
+       0.09396,
+       0.023381
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.360604
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       -0.393939,
-       -0.196429,
-       4.307692
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": -0.580476
-     },
-     "interest_coverage": {
-      "values": [
-       16.5,
-       28.0,
-       2.166667
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 8.5
+      "segment_median": 0.064449
      }
     }
    },
@@ -5037,18 +5141,57 @@
       ],
       "segment_median": 0.179109
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.119298,
-       0.039625,
-       0.032691
+       1.516291,
+       1.125,
+       1.157038
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.072912
+      "segment_median": 1.214016
+     },
+     "nfp_su_ebit": {
+      "values": [
+       0.646409,
+       10.388889,
+       3.375
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": -0.464286
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       -0.068421,
+       -0.239029,
+       -0.084639
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.025878
+     },
+     "interest_coverage": {
+      "values": [
+       204.0,
+       31.0,
+       4.294118
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 11.333333
      },
      "roa": {
       "values": [
@@ -5063,44 +5206,18 @@
       ],
       "segment_median": 0.05867
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       1.516291,
-       1.125,
-       1.157038
+       0.119298,
+       0.039625,
+       0.032691
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.214016
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       0.573529,
-       6.032258,
-       2.589041
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": -0.32
-     },
-     "interest_coverage": {
-      "values": [
-       204.0,
-       31.0,
-       4.294118
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 11.333333
+      "segment_median": 0.072912
      }
     }
    },
@@ -5634,18 +5751,57 @@
       ],
       "segment_median": 0.205882
      },
-     "ebitda_margin": {
+     "current_ratio": {
       "values": [
-       0.058677,
-       0.026871,
-       -0.090278
+       0.84438,
+       0.858696,
+       1.246914
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 0.086598
+      "segment_median": 1.367733
+     },
+     "nfp_su_ebit": {
+      "values": [
+       -4.352941,
+       -1.538462,
+       null
+      ],
+      "status": [
+       "net_cash",
+       "net_cash",
+       "ebit_not_positive"
+      ],
+      "segment_median": -0.416667
+     },
+     "net_cash_su_ricavi": {
+      "values": [
+       0.092385,
+       0.038388,
+       0.003472
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 0.036648
+     },
+     "interest_coverage": {
+      "values": [
+       15.666667,
+       7.0,
+       -6.5
+      ],
+      "status": [
+       "ok",
+       "ok",
+       "ok"
+      ],
+      "segment_median": 9.0
      },
      "roa": {
       "values": [
@@ -5660,44 +5816,18 @@
       ],
       "segment_median": 0.080556
      },
-     "current_ratio": {
+     "ebitda_margin": {
       "values": [
-       0.84438,
-       0.858696,
-       1.246914
+       0.058677,
+       0.026871,
+       -0.090278
       ],
       "status": [
        "ok",
        "ok",
        "ok"
       ],
-      "segment_median": 1.367733
-     },
-     "nfp_su_ebitda": {
-      "values": [
-       -1.574468,
-       -1.428571,
-       null
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ebitda_not_positive"
-      ],
-      "segment_median": -0.354037
-     },
-     "interest_coverage": {
-      "values": [
-       15.666667,
-       7.0,
-       -6.5
-      ],
-      "status": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "segment_median": 9.0
+      "segment_median": 0.086598
      }
     }
    },

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from objects import CLUSTER_LABELS, CONTEXT_RATIOS, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
+from objects import CLUSTER_LABELS, CONTEXT_RATIOS, CONTEXT_RATIOS_COMPUTED, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 CORE = ["quick_ratio_aumento_estremo_lastbil", "eta_azienda", "asset_turnover_lastbil", "tfr_su_attivo_lastbil",
@@ -47,7 +47,7 @@ meta = ["fiscalCodeOrPIva", "id_bp", "atecoCerved_6dgt", "nuovo_sent_at_annomese
         "annobil_lastbil-2", "calib_pd_cal_tutte", "cluster_n"]
 cols = (meta + CORE + [f"contrib_core_{c}" for c in CORE] + [f"enc_core_{c}" for c in CORE]
         + [f"{v}_{l}" for v in ITEMS.values() for l in LAGS] + [f"{r}_{l}" for r in RATIO_HIST for l in LAGS]
-        + [f"{r}_{l}" for r in CONTEXT_RATIOS for l in LAGS]
+        + [f"{r}_{l}" for r in CONTEXT_RATIOS if r not in CONTEXT_RATIOS_COMPUTED for l in LAGS]
         + [f"subcore_area_{a}_pct" for a in sorted(set(AREA.values()))]
         + [f"subscore_fam_{f}_pd" for f in FAMILY.values()] + ["oss_12m", "def_tot"])
 df = pd.read_parquet(SRC, columns=list(dict.fromkeys(cols)))
@@ -75,9 +75,24 @@ sub_clus_mean = df.groupby("cluster")[[f"subscore_fam_{f}_pd" for f in FAMILY.va
 port_med = df[CORE].median()
 clus_med = df.groupby("cluster")[CORE].median()
 # Indici di contesto (non nel modello): mediana del segmento sull'ultimo bilancio. interest_coverage solo sulle pratiche
-# con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto 1e4, che non e' un valore); nfp_su_ebitda e' gia'
-# mancante con EBITDA <= 0.
-_ctx = df[[f"{r}_lastbil" for r in CONTEXT_RATIOS]].copy()
+# con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto 1e4, che non e' un valore).
+# nfp_su_ebit e net_cash_su_ricavi non hanno colonne nel parquet: calcolati dalle voci (migliaia di euro, le unita'
+# si elidono nei rapporti), liquidita' e debiti bancari con fillna(0) come _pfn di ratios.py.
+def pfn_ebit_net_cash(liq, bank_long, bank_short, ebit, revenue):
+    """(PFN / EBIT, net cash / ricavi) su valori scalari o serie. PFN / EBIT solo se EBIT > 0; net cash / ricavi solo se
+    ricavi > 0 (mancanti o nulli -> NaN)."""
+    pfn = bank_long.fillna(0) + bank_short.fillna(0) - liq.fillna(0)
+    return pfn.where(ebit > 0) / ebit.where(ebit > 0), (-pfn).where(revenue > 0) / revenue.where(revenue > 0)
+
+
+def _pfn_series(df_, lag):
+    return pfn_ebit_net_cash(df_[f"{ITEMS['liquidity']}_{lag}"], df_[f"{ITEMS['bank_debt_long']}_{lag}"],
+                             df_[f"{ITEMS['bank_debt_short']}_{lag}"], df_[f"{ITEMS['ebit']}_{lag}"],
+                             df_[f"{ITEMS['revenue']}_{lag}"])
+
+
+_ctx = df[[f"{r}_lastbil" for r in CONTEXT_RATIOS if r not in CONTEXT_RATIOS_COMPUTED]].copy()
+_ctx["nfp_su_ebit_lastbil"], _ctx["net_cash_su_ricavi_lastbil"] = _pfn_series(df, "lastbil")
 _ctx.loc[~(df[f"{ITEMS['financial_expenses']}_lastbil"] > 0), "interest_coverage_lastbil"] = np.nan
 ctx_med = _ctx.groupby(df["cluster"]).median()
 
@@ -189,12 +204,17 @@ for n, (i, note) in enumerate(picked, 1):
     fin["bank_debt"] = [None if a is None and b is None else (a or 0) + (b or 0)
                         for a, b in zip(fin["bank_debt_long"], fin["bank_debt_short"])]
     ctx = {}
+    calc = {l: pfn_ebit_net_cash(*(pd.Series([r[f"{ITEMS[x]}_{l}"]]) for x in
+                                   ("liquidity", "bank_debt_long", "bank_debt_short", "ebit", "revenue")))
+            for l in LAGS}
     for k in CONTEXT_RATIOS:
         vals, status = [], []
         for j, l in enumerate(LAGS):
-            v = r[f"{k}_{l}"]
-            if k == "nfp_su_ebitda" and fin["ebitda"][j] is not None and fin["ebitda"][j] <= 0:
-                vals.append(None); status.append("ebitda_not_positive")
+            v = calc[l][0][0] if k == "nfp_su_ebit" else calc[l][1][0] if k == "net_cash_su_ricavi" else r[f"{k}_{l}"]
+            if k == "nfp_su_ebit" and pd.notna(r[f"{ITEMS['ebit']}_{l}"]) and r[f"{ITEMS['ebit']}_{l}"] <= 0:
+                vals.append(None); status.append("ebit_not_positive")
+            elif k == "nfp_su_ebit" and pd.notna(v) and v < 0:
+                vals.append(f(v)); status.append("net_cash")         # PFN negativa: il valore resta, il testo e' "Net cash"
             elif k == "interest_coverage" and not (fin["financial_expenses"][j] or 0) > 0:
                 vals.append(None); status.append("no_financial_charges")
             elif pd.isna(v):

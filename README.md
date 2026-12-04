@@ -58,9 +58,9 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
         "items_eur": { "<voce>": [t-2, t-1, t] },
         "ratios": {"quick_ratio", "ebitda_su_attivo"},
         "context_ratios": {                      // indici di contesto, NON nel modello LFI
-          "<equity_ratio | ebitda_margin | roa | current_ratio | nfp_su_ebitda | interest_coverage>": {
+          "<equity_ratio | current_ratio | nfp_su_ebit | net_cash_su_ricavi | interest_coverage | roa | ebitda_margin>": {
             "values": [t-2, t-1, t],             // null se lo stato non e' "ok"
-            "status": ["ok | ebitda_not_positive | no_financial_charges | not_available", ...],
+            "status": ["ok | ebit_not_positive | net_cash | no_financial_charges | not_available", ...],
             "segment_median": 0.0
           }
         }
@@ -105,12 +105,15 @@ Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dic
 ## Indici di contesto (non nel modello LFI)
 
 Tabella in fondo a "Financial Statement Indicators" (solo valori sui tre esercizi, senza mediana
-del segmento e senza grafici): equity_ratio, ebitda_margin, roa, current_ratio, nfp_su_ebitda,
-interest_coverage, con nomi e formule di ratios.py e valori dalle colonne `<indice>_lastbil`, `_lastbil-1`,
-`_lastbil-2` del parquet. Nessun grafico, nessun box di rischio 1-5, nessun radar. La mediana del segmento sull'ultimo bilancio
+del segmento e senza grafici), 7 indici nell'ordine del foglio "indicatori chiave" di voci_indicatori_aida_v5.xlsx:
+equity_ratio, current_ratio, nfp_su_ebit, net_cash_su_ricavi, interest_coverage, roa, ebitda_margin. Valori dalle colonne
+`<indice>_lastbil`, `_lastbil-1`, `_lastbil-2` del parquet; nfp_su_ebit e net_cash_su_ricavi non hanno colonne nel parquet
+e sono calcolati dalle voci (PFN = debiti bancari oltre + entro 12 mesi − liquidita', ciascuna con fillna(0)). Nessun grafico, nessun box di rischio 1-5, nessun radar. La mediana del segmento sull'ultimo bilancio
 resta nel json e nel blocco dati dell'AI Analyst;
 per interest_coverage calcolata solo sulle pratiche con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto
-1e4). Casi non significativi: nfp_su_ebitda con EBITDA <= 0 -> "n.s. (EBITDA ≤ 0)"; interest_coverage con oneri
+1e4). Casi non significativi: nfp_su_ebit con EBIT <= 0 -> "n.s. (EBIT ≤ 0)", con PFN negativa ed EBIT > 0 -> "Net cash"
+(il valore resta nel json, stato `net_cash`); net_cash_su_ricavi con ricavi mancanti o <= 0 -> "n/a" (e' definito anche
+con EBIT <= 0; con segno esplicito: + cassa netta, − debito netto); interest_coverage con oneri
 finanziari nulli o mancanti -> "No financial charges"; valore mancante -> "n/a". La card "Bank Debt" e' la somma dei
 debiti verso banche entro e oltre 12 mesi (voce `bank_debt` in `items_eur`).
 
