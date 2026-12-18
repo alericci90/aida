@@ -2,12 +2,15 @@
 # ============================================================================
 #  AIDA · LEASYS FINANCIAL INDEX — LETTURA DELL'OUTPUT DEL MODELLO
 # ----------------------------------------------------------------------------
-#  Unico file di dati: repository_lfi/lfi_output.json (schema "lfi-output/2",
-#  descritto in README.md). Nel mock-up e' prodotto da tools/build_cases.py
-#  dal df_out del Run O solocore; in produzione lo scrivera' il motore di
-#  scoring con la stessa struttura. Questo e' l'UNICO modulo che legge il
-#  json: lo traduce nel dizionario interno usato da app.py, functions.py e
-#  dall'AI Analyst, che quindi non dipendono dalla forma del file.
+#  Un file per azienda: repository_lfi/<case_id>.json (schema "lfi-output/3",
+#  descritto in README.md). Ogni file e' autosufficiente: input della pratica
+#  (bilanci, dati cliente) e output del modello (PD, classe, indicatori), con
+#  la scheda del modello e i riferimenti di segmento e di portafoglio che
+#  servono a leggerla. Nel mock-up i file sono prodotti da tools/build_cases.py
+#  dal df_out del Run O solocore; in produzione li scrivera' il motore di
+#  scoring, uno per pratica, con la stessa struttura. Questo e' l'UNICO modulo
+#  che legge i json: li traduce nel dizionario interno usato da app.py,
+#  functions.py e dall'AI Analyst, che quindi non dipendono dalla forma dei file.
 #
 #  Indicatori: nel json sono "indicator_1" ... "indicator_11", ognuno con
 #  name (etichetta), key (variabile del modello, es. "liquidita_su_attivo"),
@@ -15,7 +18,7 @@
 #  class} e history {years, values}. Internamente sono indicizzati
 #  per key, che richiama i metadati in objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-12-04.1030"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1430"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
@@ -27,20 +30,29 @@ from objects import BAND_COLORS, IND_CLASS_CUTS_PCT, LFI_CLASS_COLORS, LFI_CLASS
 REPO = Path(__file__).resolve().parent / "repository_lfi"
 
 
-OUTPUT_FILE = REPO / "lfi_output.json"
-SCHEMA_VERSION = "lfi-output/2"
+SCHEMA_VERSION = "lfi-output/3"
 
 
-def _read_output() -> dict:
-    with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
-        doc = json.load(f)
-    if doc.get("schema_version") != SCHEMA_VERSION:
-        raise ValueError(f"{OUTPUT_FILE.name}: schema {doc.get('schema_version')!r}, expected {SCHEMA_VERSION!r}")
-    return doc
+def _read_outputs() -> list:
+    """I json delle aziende in repository_lfi, ordinati per case_id. I json con un altro schema (per esempio il
+    vecchio file unico lfi_output.json) sono ignorati. Nessun file valido: FileNotFoundError; case_id ripetuto:
+    ValueError."""
+    docs = []
+    for path in sorted(REPO.glob("*.json")):
+        with open(path, "r", encoding="utf-8") as f:
+            doc = json.load(f)
+        if isinstance(doc, dict) and doc.get("schema_version") == SCHEMA_VERSION:
+            docs.append(doc)
+    if not docs:
+        raise FileNotFoundError(f"no company file with schema {SCHEMA_VERSION!r} in {REPO.name}/")
+    ids = [d["case_id"] for d in docs]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"case_id repeated in {REPO.name}/: {sorted({i for i in ids if ids.count(i) > 1})}")
+    return sorted(docs, key=lambda d: d["case_id"])
 
 
 def _to_internal(c: dict) -> dict:
-    """Caso del json -> dizionario interno della dashboard (indicatori indicizzati per key)."""
+    """Json di un'azienda -> dizionario interno della dashboard (indicatori indicizzati per key)."""
     comp, fs, lfi, app_ = c["company"], c["financial_statements"], c["lfi"], c["application"]
     indicators, indicator_history = {}, {}
     for slot, ind in c["indicators"].items():
@@ -60,7 +72,8 @@ def _to_internal(c: dict) -> dict:
         years=fs["years"], financials_eur=fs["items_eur"], ratio_history=fs["ratios"],
         context_ratios=fs["context_ratios"],
         lfi=dict(pd=lfi["pd"], pd_low=lfi["pd_band_90"]["low"], pd_high=lfi["pd_band_90"]["high"],
-                 cluster_pd_mean=lfi["segment"]["pd_mean"], pd_pct_cluster=lfi["segment"]["pd_percentile"],
+                 cluster_pd_mean=lfi["segment"]["pd_mean"], cluster_pd_median=lfi["segment"]["pd_median"],
+                 pd_pct_cluster=lfi["segment"]["pd_percentile"],
                  pd_pct_portfolio=lfi["portfolio"]["pd_percentile"], n_missing_core=lfi["missing_indicators"],
                  negative_equity=lfi["negative_equity"], lfi_class=lfi["class"]),
         lfi_history=dict(years=h["years"], pd=h["pd"], negative_equity=h["negative_equity"]),
@@ -72,21 +85,13 @@ def _to_internal(c: dict) -> dict:
 
 
 def load_cases() -> dict:
-    """Tutti i casi dell'output, per case_id (ordine del file), nel formato interno della dashboard."""
-    return {c["case_id"]: _to_internal(c) for c in _read_output()["cases"]}
-
-
-def load_portfolio() -> dict:
-    """Statistiche del portafoglio di stima, nel formato interno della dashboard."""
-    p = _read_output()["portfolio"]
-    return dict(n_applications=p["n_applications"], pd_mean_all=p["pd_mean"], dr_observed=p["observed_default_rate"],
-                cluster_pd_median={k: v["pd_median"] for k, v in p["segments"].items()},
-                clusters={k: dict(n=v["n_applications"], pd_mean=v["pd_mean"]) for k, v in p["segments"].items()})
+    """Tutte le aziende del repository, per case_id, nel formato interno della dashboard."""
+    return {c["case_id"]: _to_internal(c) for c in _read_outputs()}
 
 
 def load_customer(case: dict) -> dict:
     """Dati cliente: chiavi di objects.CUSTOMER_FIELDS (valori grezzi) piu' monthly_current / monthly_new (euro),
-    dalle sezioni company / relationship / fleet dell'output. Nessun dato: {}."""
+    dalle sezioni company / relationship / fleet del json dell'azienda. Nessun dato: {}."""
     j = case.get("customer") or {}
     return {k: v for group in ("company", "relationship", "fleet") for k, v in j.get(group, {}).items()}
 

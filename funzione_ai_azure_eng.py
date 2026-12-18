@@ -18,7 +18,7 @@
 #      registrata in logs/ai_analyst.jsonl.
 #   7. Chiavi di session_state con prefisso "lfi_ai_".
 # ============================================================================
-MOCKUP_BUILD = "2026-12-04.1030"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1430"          # versione del mock-up: deve coincidere con app.py
 
 import hashlib
 import html
@@ -29,7 +29,7 @@ from pathlib import Path
 import streamlit as st
 
 from functions import NA, breakdown_text, fmt_context, indicator_breakdown, fmt_customer, fmt_eur, fmt_pct, fmt_ratio, fmt_value, ordinal
-from lfi_engine import indicator_class, lfi_class, load_portfolio, statement_age_months
+from lfi_engine import indicator_class, lfi_class, statement_age_months
 from objects import (AREAS, BAND_LABELS, CLUSTER_LABELS, CONTEXT_RATIOS, CUSTOMER_FIELDS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS, LFI_CLASS_CUTS,
                      LFI_CLASSES_PROVISIONAL, MODEL_INFO, OVERRIDE_NEGATIVE_EQUITY)
 

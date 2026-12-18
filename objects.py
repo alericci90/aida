@@ -14,7 +14,7 @@
 # Tagli ufficiali forniti dall'utente il 18/11/2026: 5 soglie sulla PD calibrata (pd_cal) -> 6 classi.
 # Ogni valore e' l'estremo superiore della classe (PD < soglia); l'ultima classe non ha tetto.
 # Il numero di classi e' len(LFI_CLASS_CUTS) + 1: cambiando la lista tutto il resto si adegua.
-MOCKUP_BUILD = "2026-12-04.1030"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1430"          # versione del mock-up: deve coincidere con app.py
 
 LFI_CLASS_CUTS = [0.006187781657340546, 0.015126294306543511, 0.03135440708411206, 0.051596325904445246,
                   0.08868207243027773]
@@ -263,16 +263,16 @@ INDICATOR_COMPONENTS = {
     "cagr_attivo_1y": [("Total assets", "item:total_assets", "eur", [0, 1, 2])],
     "d_ebitda_su_attivo_2y": [("EBITDA / Total assets", "ratio:ebitda_su_attivo", "pct", [0, 2])],
 }
-# Indicatori con la pastiglia "Components" spenta: in lfi_output.json hanno component_show = false (chiave presente
+# Indicatori con la pastiglia "Components" spenta: nei json delle aziende hanno component_show = false (chiave presente
 # per tutti gli indicatori). Per riaccenderla: togliere la chiave da qui e rigenerare il json, o mettere true nel json.
 COMPONENT_HIDDEN = ["quick_ratio_aumento_estremo", "d_ebitda_su_attivo_2y", "eta_azienda"]
 
-# Stato di ciascun valore in lfi_output.json (financial_statements.context_ratios.<chiave>.status)
+# Stato di ciascun valore nel json di ogni azienda (financial_statements.context_ratios.<chiave>.status)
 CONTEXT_STATUS_TEXT = {"ebit_not_positive": "n.s. (EBIT ≤ 0)", "net_cash": "Net cash",
                        "no_financial_charges": "No financial charges",
                        "not_available": "n/a"}
 
-# Card "Customer Data": tre gruppi, in quest'ordine. (gruppo, chiave nelle sezioni company / relationship / fleet di lfi_output.json, etichetta, formato)
+# Card "Customer Data": tre gruppi, in quest'ordine. (gruppo, chiave nelle sezioni company / relationship / fleet del json di ogni azienda, etichetta, formato)
 # formato: eur | int | date | text. Nel mock-up i valori sono simulati da tools/build_cases.py.
 CUSTOMER_FIELDS = [
     ("Company details", "name", "Company name", "text"),

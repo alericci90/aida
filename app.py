@@ -12,7 +12,7 @@
 #  dell'azienda resta nel modello, non tra gli indicatori). Accanto al radar, la tabella sintetica dei
 #  sottoindici di famiglia.
 #
-#  I risultati sono letti da lfi_engine (repository_lfi/lfi_output.json): in questo
+#  I risultati sono letti da lfi_engine (repository_lfi/<case_id>.json, un file per azienda): in questo
 #  mock-up non c'e' il motore di scoring, quindi "Upload Excel" e "Manual
 #  Entry" restano nel menu ma non calcolano.
 # ============================================================================
@@ -30,7 +30,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
 # Il server puo' tenere in memoria i moduli della versione precedente anche dopo che i file sono stati sostituiti: se
 # la versione caricata non coincide, il modulo viene ricaricato dal file prima di segnalarlo come non aggiornato.
-MOCKUP_BUILD = "2026-12-04.1030"
+MOCKUP_BUILD = "2026-12-18.1430"
 _MODULES = ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng")      # ordine delle dipendenze
 
 
@@ -57,7 +57,7 @@ from functions import (class_badge, class_radar, class_scale, context_ratio_tabl
                        genera_pdf_lfi, indicator_summary_table, score_trend_comment, sparkline, subindex_description,
                        trend_comment)
 from funzione_ai_azure_eng import lfi_ai_component
-from lfi_engine import (case_label, indicator_class, lfi_class, load_cases, load_customer, load_portfolio,
+from lfi_engine import (case_label, indicator_class, lfi_class, load_cases, load_customer,
                         statement_age_months)
 from objects import (BAND_DESCRIPTIONS, CLUSTER_LABELS, CUSTOMER_FIELDS,
                      DISPLAY_INDICATORS, FINANCIAL_CARDS, INDICATORS, LFI_CLASS_COLORS, LFI_CLASSES_PROVISIONAL)
@@ -84,11 +84,7 @@ st.markdown(
 
 
 def _cases() -> dict:
-    return load_cases()          # nessuna cache: dopo un aggiornamento di lfi_output.json i dati nuovi sono subito visibili
-
-
-def _portfolio() -> dict:
-    return load_portfolio()
+    return load_cases()          # nessuna cache: dopo un aggiornamento dei json i dati nuovi sono subito visibili
 
 
 # HEADER
@@ -126,10 +122,9 @@ if "selected_company" not in st.session_state:
 
 try:
     cases = _cases()
-    portfolio = _portfolio()
-except (FileNotFoundError, ValueError, KeyError) as e:      # file mancante, schema diverso o campo mancante
-    st.error(f"The model output repository_lfi/lfi_output.json cannot be read ({type(e).__name__}: {e}). "
-             "Replace it with the latest file.")
+except (FileNotFoundError, ValueError, KeyError) as e:      # nessun file, case_id ripetuto o campo mancante
+    st.error(f"The model output in repository_lfi/ (one json per company) cannot be read ({type(e).__name__}: {e}). "
+             "Replace the files with the latest ones.")
     st.stop()
 
 if st.session_state.modalita != "Companies DB":
@@ -156,7 +151,7 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
     cls = lfi_class(lfi["pd"], lfi["negative_equity"])
     customer = load_customer(case)
     if not customer:
-        st.warning("Customer data not available for this company: repository_lfi/lfi_output.json has no data in "
+        st.warning("Customer data not available for this company: its json in repository_lfi/ has no data in "
                    "company / relationship / fleet for this case.")
 
     # ----- CUSTOMER DATA (stesse card del template) -----
@@ -238,7 +233,7 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
         hist = case["lfi_history"]
         classi_storico = [lfi_class(p, ne)["final"] for p, ne in zip(hist["pd"], hist["negative_equity"])]
         st.markdown(f"<div class='aida-spark-title'>{nome_intg} · 3Y trend</div>", unsafe_allow_html=True)
-        seg_med_class = lfi_class(portfolio["cluster_pd_median"][case["cluster"]], False)["final"]
+        seg_med_class = lfi_class(lfi["cluster_pd_median"], False)["final"]
         st.plotly_chart(sparkline(classi_storico, years, "class", y_range=[0.7, cls["n"] + 0.3], reference=seg_med_class,
                                   reference_label=f"Segment median (class {seg_med_class})"),
                         width="stretch", key="spark_integrated_score", config=PLOT_CONFIG)

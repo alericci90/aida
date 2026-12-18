@@ -1,5 +1,8 @@
 """Estrae i casi d'esempio per il mock-up AIDA dal df_out del Run O solocore.
 Uso: python build_cases.py <df_out.parquet> <cartella_output>
+Scrive un json per azienda (<case_id>.json, schema lfi-output/3), autosufficiente: input (bilanci, dati cliente) e
+output del modello (PD, classe, indicatori) di quella pratica, con i riferimenti di segmento e di portafoglio che
+servono a leggerla. Struttura documentata in README.md.
 Nessun dato identificativo viene esportato (ne' codice fiscale, ne' id proposta)."""
 import json, sys
 from bisect import bisect_right
@@ -7,7 +10,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from objects import CLUSTER_LABELS, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
+from objects import CLUSTER_LABELS, CONTEXT_RATIOS, CONTEXT_RATIOS_COMPUTED, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 CORE = ["quick_ratio_aumento_estremo_lastbil", "eta_azienda", "asset_turnover_lastbil", "tfr_su_attivo_lastbil",
@@ -30,6 +33,7 @@ ITEMS = {  # chiave -> voce Cerved (migliaia di euro nel df)
     "long_term_debt": "03.02.03 Debiti Consolidati", "bank_debt_long": "03.02.04 Debiti Consolidati: di cui Verso Banche",
     "short_term_debt": "03.03.01 Debiti Entro Esercizio Successivo",
     "bank_debt_short": "03.03.02 Debiti Entro Esercizio Successivo: di cui Verso Banche",
+    "trade_payables_short": "03.03.03 Debiti Entro Esercizio Successivo: di Cui Verso Fornitori",
     "current_liabilities": "03.03.05 Totale Passivo a Breve Termine"}
 FAMILY = {"quick_ratio_aumento_estremo_lastbil": "dyn_liquidity", "liquidita_su_attivo_lastbil": "liquidity",
           "eta_azienda": "anagrafica", "asset_turnover_lastbil": "efficiency",
@@ -46,6 +50,7 @@ meta = ["fiscalCodeOrPIva", "id_bp", "atecoCerved_6dgt", "nuovo_sent_at_annomese
         "annobil_lastbil-2", "calib_pd_cal_tutte", "cluster_n"]
 cols = (meta + CORE + [f"contrib_core_{c}" for c in CORE] + [f"enc_core_{c}" for c in CORE]
         + [f"{v}_{l}" for v in ITEMS.values() for l in LAGS] + [f"{r}_{l}" for r in RATIO_HIST for l in LAGS]
+        + [f"{r}_{l}" for r in CONTEXT_RATIOS if r not in CONTEXT_RATIOS_COMPUTED for l in LAGS]
         + [f"subcore_area_{a}_pct" for a in sorted(set(AREA.values()))]
         + [f"subscore_fam_{f}_pd" for f in FAMILY.values()] + ["oss_12m", "def_tot"])
 df = pd.read_parquet(SRC, columns=list(dict.fromkeys(cols)))
@@ -72,6 +77,27 @@ for c in CORE:      # posizione del valore grezzo dentro il segmento (cluster)
 sub_clus_mean = df.groupby("cluster")[[f"subscore_fam_{f}_pd" for f in FAMILY.values()]].mean()
 port_med = df[CORE].median()
 clus_med = df.groupby("cluster")[CORE].median()
+# Indici di contesto (non nel modello): mediana del segmento sull'ultimo bilancio. interest_coverage solo sulle pratiche
+# con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto 1e4, che non e' un valore).
+# nfp_su_ebit e net_cash_su_ricavi non hanno colonne nel parquet: calcolati dalle voci (migliaia di euro, le unita'
+# si elidono nei rapporti), liquidita' e debiti bancari con fillna(0) come _pfn di ratios.py.
+def pfn_ebit_net_cash(liq, bank_long, bank_short, ebit, revenue):
+    """(PFN / EBIT, net cash / ricavi) su valori scalari o serie. PFN / EBIT solo se EBIT > 0; net cash / ricavi solo se
+    ricavi > 0 (mancanti o nulli -> NaN)."""
+    pfn = bank_long.fillna(0) + bank_short.fillna(0) - liq.fillna(0)
+    return pfn.where(ebit > 0) / ebit.where(ebit > 0), (-pfn).where(revenue > 0) / revenue.where(revenue > 0)
+
+
+def _pfn_series(df_, lag):
+    return pfn_ebit_net_cash(df_[f"{ITEMS['liquidity']}_{lag}"], df_[f"{ITEMS['bank_debt_long']}_{lag}"],
+                             df_[f"{ITEMS['bank_debt_short']}_{lag}"], df_[f"{ITEMS['ebit']}_{lag}"],
+                             df_[f"{ITEMS['revenue']}_{lag}"])
+
+
+_ctx = df[[f"{r}_lastbil" for r in CONTEXT_RATIOS if r not in CONTEXT_RATIOS_COMPUTED]].copy()
+_ctx["nfp_su_ebit_lastbil"], _ctx["net_cash_su_ricavi_lastbil"] = _pfn_series(df, "lastbil")
+_ctx.loc[~(df[f"{ITEMS['financial_expenses']}_lastbil"] > 0), "interest_coverage_lastbil"] = np.nan
+ctx_med = _ctx.groupby(df["cluster"]).median()
 
 rev = [f"{ITEMS['revenue']}_{l}" for l in LAGS]
 base = ((df["annobil_lastbil"] >= 2023) & (df["annobil_lastbil"] - df["annobil_lastbil-1"] == 1)
@@ -177,6 +203,29 @@ for n, (i, note) in enumerate(picked, 1):
                                                     r[f"{ITEMS['saldo_diversi']}_{l}"])) * 1000, 0) for l in LAGS]
     for k in ("mol", "saldo_diversi"):
         fin.pop(k)
+    # debiti verso banche entro + oltre 12 mesi (fillna(0) su ciascuna voce; n/a solo se mancano entrambe)
+    fin["bank_debt"] = [None if a is None and b is None else (a or 0) + (b or 0)
+                        for a, b in zip(fin["bank_debt_long"], fin["bank_debt_short"])]
+    ctx = {}
+    calc = {l: pfn_ebit_net_cash(*(pd.Series([r[f"{ITEMS[x]}_{l}"]]) for x in
+                                   ("liquidity", "bank_debt_long", "bank_debt_short", "ebit", "revenue")))
+            for l in LAGS}
+    for k in CONTEXT_RATIOS:
+        vals, status = [], []
+        for j, l in enumerate(LAGS):
+            v = calc[l][0][0] if k == "nfp_su_ebit" else calc[l][1][0] if k == "net_cash_su_ricavi" else r[f"{k}_{l}"]
+            if k == "nfp_su_ebit" and pd.notna(r[f"{ITEMS['ebit']}_{l}"]) and r[f"{ITEMS['ebit']}_{l}"] <= 0:
+                vals.append(None); status.append("ebit_not_positive")
+            elif k == "nfp_su_ebit" and pd.notna(v) and v < 0:
+                vals.append(f(v)); status.append("net_cash")         # PFN negativa: il valore resta, il testo e' "Net cash"
+            elif k == "interest_coverage" and not (fin["financial_expenses"][j] or 0) > 0:
+                vals.append(None); status.append("no_financial_charges")
+            elif pd.isna(v):
+                vals.append(None); status.append("not_available")
+            else:
+                vals.append(f(v)); status.append("ok")
+        ctx[k] = {"values": vals, "status": status,
+                  "segment_median": f(ctx_med.loc[r["cluster"], f"{k}_lastbil"])}
     ym = str(int(r["nuovo_sent_at_annomese"]))
     cases.append(dict(
         case_id=f"LFI-{n:02d}", note=note, scoring_month=f"{ym[:4]}-{ym[4:]}",
@@ -184,7 +233,7 @@ for n, (i, note) in enumerate(picked, 1):
         size_class="Revenue above EUR 5M" if r["cl_dime"] == "sopra 5 mln" else "Revenue below EUR 5M",
         cluster=r["cluster"], customer_type={"NUOVO": "New customer", "ATTIVO": "Active customer",
                                             "RITORNO": "Returning customer"}[r["Tipo_Cliente"]],
-        years=years, financials_eur=fin,
+        years=years, financials_eur=fin, context_ratios=ctx,
         ratio_history={k: [f(r[f"{k}_{l}"]) for l in LAGS] for k in RATIO_HIST},
         indicator_history=indicator_history(r, np.random.default_rng(7000 + n)),
         lfi=dict(xb=f(r["xb"]), pd_model=f(r["pd_hat"]), pd=f(r["pd_cal"]), pd_low=f(r["pd_cal_q_lo"]),
@@ -340,13 +389,20 @@ portfolio = dict(
 # JSON DI OUTPUT (schema lfi-output/2): un solo file con tutto cio' che la dashboard mostra.
 # Gli indicatori sono numerati (indicator_1 ... indicator_11); ognuno porta name (etichetta) e key (nome della
 # variabile del modello), cosi' l'output non dipende dai nomi tecnici e la chiave richiama il valore del modello.
-# Struttura documentata in README.md.
+# Struttura documentata in README.md. Nessun marcatore di simulazione nel file: e' scritto come l'output reale
+# di produzione; cosa e' simulato nel mock-up e' documentato nel README.
 # ---------------------------------------------------------------------------------------------------------------
-from objects import DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
+from objects import COMPONENT_HIDDEN, DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
 
 ORDER = DISPLAY_INDICATORS + [k for k in IND_META if k not in DISPLAY_INDICATORS]   # i 10 mostrati, poi l'eta'
 IND_CLASS = lambda p: bisect_right(IND_CLASS_CUTS_PCT, p) + 1
 LFI_CLASS = lambda p: bisect_right(LFI_CLASS_CUTS, p) + 1
+
+
+SCHEMA_VERSION = "lfi-output/3"
+MODEL_BLOCK = {"name": MODEL_INFO["name"], "version": MODEL_INFO["version"],
+               "lfi_class_cuts_pd": LFI_CLASS_CUTS, "indicator_class_cuts_percentile": IND_CLASS_CUTS_PCT,
+               "override": "negative equity -> highest class"}
 
 
 def to_output(c: dict) -> dict:
@@ -361,13 +417,17 @@ def to_output(c: dict) -> dict:
         h = ih.get(k)
         indicators[f"indicator_{i}"] = {
             "name": m["label"], "key": k, "family": m["family_label"], "shown_in_dashboard": k in DISPLAY_INDICATORS,
+            "component_show": k not in COMPONENT_HIDDEN,
             "value": ind["value"], "segment_median": ind["cluster_median"],
             "portfolio_percentile": ind["portfolio_pct"],
             "sub_index": {"pd": ind["sub_pd"], "segment_mean_pd": ind["sub_pd_cluster_mean"],
                           "risk_percentile": ind["sub_pct"], "class": IND_CLASS(ind["sub_pct"])},
-            "history": ({"years": c["years"], "values": h["values"], "source": h["source"]} if h else None)}
+            "history": ({"years": c["years"], "values": h["values"]} if h else None)}
     comp = cust["company"]
     return {
+        "schema_version": SCHEMA_VERSION,
+        "generated_from": "df_out_v1_runO_solocore.parquet",
+        "model": MODEL_BLOCK,
         "case_id": c["case_id"],
         "application": {"scoring_month": c["scoring_month"], "customer_type": c["customer_type"], "note": c["note"]},
         "company": {"name": comp["name"], "tax_code": comp["tax_code"], "id_bp": comp["id_bp"],
@@ -378,39 +438,32 @@ def to_output(c: dict) -> dict:
         "fleet": cust["fleet"],
         "financial_statements": {
             "years": c["years"], "items_eur": c["financials_eur"],
-            "ratios": {k: c["ratio_history"][k] for k in ("equity_ratio", "quick_ratio", "ebitda_su_attivo")}},
+            "ratios": {k: c["ratio_history"][k] for k in ("quick_ratio", "ebitda_su_attivo")},
+            "context_ratios": c["context_ratios"]},
         "lfi": {
             "pd": lfi["pd"], "pd_band_90": {"low": lfi["pd_low"], "high": lfi["pd_high"]},
             "class": {"from_pd": cls_pd, "final": final, "n_classes": len(LFI_CLASS_CUTS) + 1,
                       "override": "negative_equity" if final != cls_pd else None},
             "negative_equity": lfi["negative_equity"], "missing_indicators": lfi["n_missing_core"],
-            "segment": {"pd_mean": lfi["cluster_pd_mean"], "pd_percentile": lfi["pd_pct_cluster"]},
-            "portfolio": {"pd_percentile": lfi["pd_pct_portfolio"]},
+            "segment": {"n_applications": portfolio["clusters"][c["cluster"]]["n"],
+                        "pd_mean": lfi["cluster_pd_mean"], "pd_median": portfolio["cluster_pd_median"][c["cluster"]],
+                        "pd_percentile": lfi["pd_pct_cluster"]},
+            "portfolio": {"n_applications": portfolio["n_applications"], "pd_mean": portfolio["pd_mean_all"],
+                          "observed_default_rate": portfolio["dr_observed"], "pd_percentile": lfi["pd_pct_portfolio"]},
             "history": {"years": hist["years"], "pd": hist["pd"], "class": hist_cls,
-                        "negative_equity": hist["negative_equity"], "source": hist["source"]}},
+                        "negative_equity": hist["negative_equity"]}},
         "indicators": indicators,
-        "simulated_fields": ["company.name", "company.tax_code", "relationship", "fleet"]
-                            + [f"lfi.history ({y})" for y, s in zip(hist["years"], hist["source"]) if s == "simulated"]
-                            + [f"indicators.{n}.history ({y})" for n, v in indicators.items() if v["history"]
-                               for y, s in zip(v["history"]["years"], v["history"]["source"]) if s == "simulated"],
     }
 
 
-output = {
-    "schema_version": "lfi-output/2",
-    "generated_from": "df_out_v1_runO_solocore.parquet",
-    "model": {"name": MODEL_INFO["name"], "version": MODEL_INFO["version"],
-              "lfi_class_cuts_pd": LFI_CLASS_CUTS, "indicator_class_cuts_percentile": IND_CLASS_CUTS_PCT,
-              "override": "negative equity -> highest class"},
-    "portfolio": {
-        "n_applications": portfolio["n_applications"], "pd_mean": portfolio["pd_mean_all"],
-        "observed_default_rate": portfolio["dr_observed"],
-        "segments": {k: {"label": CLUSTER_LABELS.get(k, k), "n_applications": v["n"], "pd_mean": v["pd_mean"],
-                         "pd_median": portfolio["cluster_pd_median"][k]} for k, v in portfolio["clusters"].items()}},
-    "cases": [to_output(c) for c in cases],
-}
-json.dump(output, open(f"{OUT}/lfi_output.json", "w"), indent=1, ensure_ascii=False)
-for c in output["cases"]:
+# un file per azienda: via i file delle generazioni precedenti (solo quelli del mock-up, non altri json della cartella)
+for old in [*Path(OUT).glob("LFI-*.json"), *(Path(OUT) / n for n in ("lfi_output.json", "cases.json", "portfolio.json"))]:
+    old.unlink(missing_ok=True)
+outputs = [to_output(c) for c in cases]
+for c in outputs:
+    with open(Path(OUT) / f"{c['case_id']}.json", "w", encoding="utf-8") as fh:
+        json.dump(c, fh, indent=1, ensure_ascii=False)
+for c in outputs:
     l = c["lfi"]
     print(c["case_id"], c["company"]["segment"]["key"], "classe", l["class"]["final"], f"PD {l['pd']:.4%}",
           c["company"]["name"])
