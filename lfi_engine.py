@@ -2,23 +2,24 @@
 # ============================================================================
 #  AIDA · LEASYS FINANCIAL INDEX — LETTURA DELL'OUTPUT DEL MODELLO
 # ----------------------------------------------------------------------------
-#  Un file per azienda: repository_lfi/<case_id>.json (schema "lfi-output/3",
-#  descritto in README.md). Ogni file e' autosufficiente: input della pratica
-#  (bilanci, dati cliente) e output del modello (PD, classe, indicatori), con
-#  la scheda del modello e i riferimenti di segmento e di portafoglio che
-#  servono a leggerla. Nel mock-up i file sono prodotti da tools/build_cases.py
-#  dal df_out del Run O solocore; in produzione li scrivera' il motore di
-#  scoring, uno per pratica, con la stessa struttura. Questo e' l'UNICO modulo
-#  che legge i json: li traduce nel dizionario interno usato da app.py,
-#  functions.py e dall'AI Analyst, che quindi non dipendono dalla forma dei file.
+#  Un file per azienda: repository_lfi/<id_pratica>.json (schema "lfi-output/4",
+#  voci in italiano, descritto in README.md). Il blocco iniziale (id_bp, codice_fiscale,
+#  date, ATECO, bilanci in migliaia di euro) e' l'input della pratica, nella struttura
+#  del motore di produzione; seguono dati cliente Leasys e output del modello
+#  (risultato_lfi, indicatori), con la scheda del modello e i riferimenti di segmento e
+#  di portafoglio. Nel mock-up i file sono prodotti da tools/build_cases.py dal df_out
+#  del Run O solocore. Questo e' l'UNICO modulo che legge i json: li traduce nel
+#  dizionario interno usato da app.py, functions.py e dall'AI Analyst, che quindi non
+#  dipendono dalla forma dei file (EBITDA e debiti bancari totali sono ricalcolati qui
+#  dalle voci di bilancio).
 #
-#  Indicatori: nel json sono "indicator_1" ... "indicator_11", ognuno con
-#  name (etichetta), key (variabile del modello, es. "liquidita_su_attivo"),
-#  value, segment_median, sub_index {pd, segment_mean_pd, risk_percentile,
-#  class} e history {years, values}. Internamente sono indicizzati
-#  per key, che richiama i metadati in objects.INDICATORS.
+#  Indicatori: nel json sono "indicatore_1" ... "indicatore_11", ognuno con
+#  nome, chiave (variabile del modello), valore, mediana_segmento, sottoindice
+#  {pd, pd_media_segmento, percentile_rischio, classe} e storico {anni, valori}.
+#  Internamente sono indicizzati per chiave, che richiama i metadati in
+#  objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1430"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1630"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
@@ -30,63 +31,111 @@ from objects import BAND_COLORS, IND_CLASS_CUTS_PCT, LFI_CLASS_COLORS, LFI_CLASS
 REPO = Path(__file__).resolve().parent / "repository_lfi"
 
 
-SCHEMA_VERSION = "lfi-output/3"
+SCHEMA_VERSION = "lfi-output/4"
+
+# voce del bilancio nel json (migliaia di euro) -> voce interna (euro); mol e saldo servono solo per l'EBITDA
+_BILANCIO = {"ricavi": "revenue", "risultato_ante_imposte": "pre_tax_result", "imposte": "taxes",
+             "rimanenze": "inventories", "liquidita": "liquidity", "attivo_breve": "current_assets",
+             "attivo": "total_assets", "tfr": "severance_provision", "debiti_breve": "short_term_debt",
+             "passivo_breve": "current_liabilities", "patrimonio_netto": "equity", "utile_esercizio": "net_income",
+             "oneri_finanziari": "financial_expenses", "debiti_consolidati_banche": "bank_debt_long",
+             "debiti_breve_banche": "bank_debt_short", "debiti_consolidati": "long_term_debt", "cash_flow": "cash_flow",
+             "utile_corrente_ante_gestione_finanziaria": "ebit", "debiti_breve_fornitori": "trade_payables_short"}
+_RAPPORTO = {"cliente_dal": "customer_since", "stato_plafond": "plafond_status", "scadenza_plafond": "plafond_expiry",
+             "esposizione_in_essere": "outstanding", "plafond_concesso": "plafond_granted",
+             "plafond_in_valutazione": "plafond_under_review", "fascia_scaduto": "past_due_band",
+             "canoni_scaduti": "past_due_fees", "oneri_accessori_scaduti": "past_due_extra_fees",
+             "perdita_fiscale": "tax_loss", "deposito_cauzionale": "security_deposit",
+             "rifiuti_precedenti": "previous_rejections", "garanzie": "guarantees", "piani_di_rientro": "repayment_plans"}
+_FLOTTA = {"contratti_attivi": "active_contracts", "veicoli_in_pipeline": "pipeline_vehicles",
+           "impegno_mensile": "monthly_commitment", "canone_mensile_attuale": "monthly_current",
+           "canone_mensile_nuovo": "monthly_new", "sinistri": "claims", "servizi": "services", "riacquisto": "buyback"}
+_MESI = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
 
 
 def _read_outputs() -> list:
-    """I json delle aziende in repository_lfi, ordinati per case_id. I json con un altro schema (per esempio il
-    vecchio file unico lfi_output.json) sono ignorati. Nessun file valido: FileNotFoundError; case_id ripetuto:
-    ValueError."""
+    """I json delle aziende in repository_lfi, ordinati per id_pratica. I json con un altro schema (per esempio il
+    vecchio file unico lfi_output.json o i file a schema precedente) sono ignorati. Nessun file valido:
+    FileNotFoundError; id_pratica ripetuto: ValueError."""
     docs = []
     for path in sorted(REPO.glob("*.json")):
         with open(path, "r", encoding="utf-8") as f:
             doc = json.load(f)
-        if isinstance(doc, dict) and doc.get("schema_version") == SCHEMA_VERSION:
+        if isinstance(doc, dict) and doc.get("metadati", {}).get("schema_version") == SCHEMA_VERSION:
             docs.append(doc)
     if not docs:
         raise FileNotFoundError(f"no company file with schema {SCHEMA_VERSION!r} in {REPO.name}/")
-    ids = [d["case_id"] for d in docs]
+    ids = [d["metadati"]["id_pratica"] for d in docs]
     if len(set(ids)) != len(ids):
-        raise ValueError(f"case_id repeated in {REPO.name}/: {sorted({i for i in ids if ids.count(i) > 1})}")
-    return sorted(docs, key=lambda d: d["case_id"])
+        raise ValueError(f"id_pratica repeated in {REPO.name}/: {sorted({i for i in ids if ids.count(i) > 1})}")
+    return sorted(docs, key=lambda d: d["metadati"]["id_pratica"])
+
+
+def _scoring_month(data_richiesta: str) -> str:
+    """'10-APR-25 11.55.23.829931 AM' -> '2025-04'."""
+    d, mon, yy = data_richiesta.split(" ")[0].split("-")
+    return f"20{yy}-{_MESI[mon.upper()]:02d}"
+
+
+def _euro(v):
+    """Migliaia di euro -> euro (None resta None)."""
+    return None if v is None else round(v * 1000)
+
+
+def _financials_eur(bilanci: list) -> dict:
+    """Voci di bilancio interne (euro) dalle righe di 'bilanci'; EBITDA = MOL + saldo ricavi/oneri diversi (saldo
+    mancante = 0) e debiti verso banche = oltre + entro i 12 mesi (n/d solo se mancano entrambi)."""
+    fin = {k: [_euro(b[voce]) for b in bilanci] for voce, k in _BILANCIO.items()}
+    fin["ebitda"] = [None if b["mol"] is None else _euro(b["mol"] + (b["saldo_ricavi_oneri_diversi"] or 0))
+                     for b in bilanci]
+    fin["bank_debt"] = [None if a is None and c is None else (a or 0) + (c or 0)
+                        for a, c in zip(fin["bank_debt_long"], fin["bank_debt_short"])]
+    return fin
 
 
 def _to_internal(c: dict) -> dict:
     """Json di un'azienda -> dizionario interno della dashboard (indicatori indicizzati per key)."""
-    comp, fs, lfi, app_ = c["company"], c["financial_statements"], c["lfi"], c["application"]
+    ana, res, pr, rb = c["anagrafica"], c["risultato_lfi"], c["pratica"], c["rapporti_di_bilancio"]
     indicators, indicator_history = {}, {}
-    for slot, ind in c["indicators"].items():
-        k, sub = ind["key"], ind["sub_index"]
-        indicators[k] = dict(slot=slot, name=ind["name"], family_name=ind["family"],
-                             shown=ind["shown_in_dashboard"], component_show=ind["component_show"], value=ind["value"],
-                             cluster_median=ind["segment_median"], portfolio_pct=ind["portfolio_percentile"],
-                             sub_pd=sub["pd"], sub_pd_cluster_mean=sub["segment_mean_pd"],
-                             sub_pct=sub["risk_percentile"], sub_class=sub["class"])
-        if ind.get("history"):
-            indicator_history[k] = dict(values=ind["history"]["values"])
-    h = lfi["history"]
+    for slot, ind in c["indicatori"].items():
+        k, sub = ind["chiave"], ind["sottoindice"]
+        indicators[k] = dict(slot=slot.replace("indicatore_", "indicator_"), name=ind["nome"], family_name=ind["famiglia"],
+                             shown=ind["mostrato_in_dashboard"], component_show=ind["mostra_componenti"],
+                             value=ind["valore"], cluster_median=ind["mediana_segmento"],
+                             portfolio_pct=ind["percentile_portafoglio"], sub_pd=sub["pd"],
+                             sub_pd_cluster_mean=sub["pd_media_segmento"], sub_pct=sub["percentile_rischio"],
+                             sub_class=sub["classe"])
+        if ind.get("storico"):
+            indicator_history[k] = dict(values=ind["storico"]["valori"])
+    h, seg, port, cl = res["storico"], res["segmento"], res["portafoglio"], res["classe"]
+    ateco4 = c["ateco_cerved"]
     return dict(
-        case_id=c["case_id"], note=app_.get("note", ""), scoring_month=app_["scoring_month"],
-        customer_type=app_["customer_type"], name=comp["name"], sector=comp["sector"],
-        ateco_2dgt=comp["ateco_division"], size_class=comp["size_class"], cluster=comp["segment"]["key"],
-        years=fs["years"], financials_eur=fs["items_eur"], ratio_history=fs["ratios"],
-        context_ratios=fs["context_ratios"],
-        lfi=dict(pd=lfi["pd"], pd_low=lfi["pd_band_90"]["low"], pd_high=lfi["pd_band_90"]["high"],
-                 cluster_pd_mean=lfi["segment"]["pd_mean"], cluster_pd_median=lfi["segment"]["pd_median"],
-                 pd_pct_cluster=lfi["segment"]["pd_percentile"],
-                 pd_pct_portfolio=lfi["portfolio"]["pd_percentile"], n_missing_core=lfi["missing_indicators"],
-                 negative_equity=lfi["negative_equity"], lfi_class=lfi["class"]),
-        lfi_history=dict(years=h["years"], pd=h["pd"], negative_equity=h["negative_equity"]),
+        case_id=c["metadati"]["id_pratica"], note=pr.get("nota", ""), scoring_month=_scoring_month(c["data_richiesta"]),
+        customer_type=pr["tipo_cliente"], name=ana["ragione_sociale"], sector=ana["macro_settore"],
+        ateco_2dgt=ateco4[:2], size_class=ana["classe_dimensionale"], cluster=ana["segmento"]["chiave"],
+        years=[int(b["data_bilancio"][-4:]) for b in c["bilanci"]], financials_eur=_financials_eur(c["bilanci"]),
+        ratio_history={k: rb[k] for k in ("quick_ratio", "ebitda_su_attivo")},
+        context_ratios={k: dict(values=v["valori"], status=v["stato"], segment_median=v["mediana_segmento"])
+                        for k, v in rb["indici_contesto"].items()},
+        lfi=dict(pd=res["pd"], pd_low=res["banda_pd_90"]["min"], pd_high=res["banda_pd_90"]["max"],
+                 cluster_pd_mean=seg["pd_media"], cluster_pd_median=seg["pd_mediana"],
+                 pd_pct_cluster=seg["percentile_pd"], pd_pct_portfolio=port["percentile_pd"],
+                 n_missing_core=res["indicatori_mancanti"], negative_equity=res["patrimonio_netto_negativo"],
+                 lfi_class=dict(from_pd=cl["da_pd"], final=cl["finale"], n_classes=cl["n_classi"],
+                                override="negative_equity" if cl["override"] else None)),
+        lfi_history=dict(years=h["anni"], pd=h["pd"], negative_equity=h["patrimonio_netto_negativo"]),
         indicators=indicators, indicator_history=indicator_history,
-        customer=dict(company={"name": comp["name"], "tax_code": comp["tax_code"], "id_bp": comp["id_bp"],
-                               "ateco": comp["ateco_code"], "cluster": comp["segment"]["label"]},
-                      relationship=c["relationship"], fleet=c["fleet"]),
+        customer=dict(company={"name": ana["ragione_sociale"], "tax_code": c["codice_fiscale"],
+                               "id_bp": str(c["id_bp"]), "ateco": f"{ateco4[:2]}.{ateco4[2:]}",
+                               "cluster": ana["segmento"]["etichetta"]},
+                      relationship={_RAPPORTO[k]: v for k, v in c["rapporto_leasys"].items()},
+                      fleet={_FLOTTA[k]: v for k, v in c["flotta"].items()}),
     )
 
 
 def load_cases() -> dict:
     """Tutte le aziende del repository, per case_id, nel formato interno della dashboard."""
-    return {c["case_id"]: _to_internal(c) for c in _read_outputs()}
+    return {c["metadati"]["id_pratica"]: _to_internal(c) for c in _read_outputs()}
 
 
 def load_customer(case: dict) -> dict:

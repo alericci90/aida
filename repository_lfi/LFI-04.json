@@ -1,317 +1,176 @@
 {
- "schema_version": "lfi-output/3",
- "generated_from": "df_out_v1_runO_solocore.parquet",
- "model": {
-  "name": "Leasys Financial Index (LFI)",
-  "version": "Run O · fixed core",
-  "lfi_class_cuts_pd": [
+ "id_bp": 4942573,
+ "codice_fiscale": "15471829993",
+ "data_richiesta": "27-AUG-25 11.51.17.991258 AM",
+ "data_inizio_attivita": "2003-12-29",
+ "data_atto_costitutivo": "2003-07-09",
+ "data_iscrizione_cciaa": "2003-07-23",
+ "data_inizio_stato_attivita": "2003-12-29",
+ "ateco_cerved": "2051",
+ "ateco": "2051",
+ "ateco_bo": "205",
+ "ateco_i": null,
+ "ateco_p": "2051",
+ "bilanci": [
+  {
+   "data_bilancio": "31/12/2021",
+   "ricavi": 121.0,
+   "mol": -11.0,
+   "saldo_ricavi_oneri_diversi": 18.0,
+   "risultato_ante_imposte": 7.0,
+   "imposte": 1.0,
+   "rimanenze": 107.0,
+   "liquidita": 13.0,
+   "attivo_breve": 403.0,
+   "attivo": 404.0,
+   "tfr": 15.0,
+   "debiti_breve": 379.0,
+   "passivo_breve": 379.0,
+   "patrimonio_netto": -14.0,
+   "utile_esercizio": 6.0,
+   "oneri_finanziari": 0.0,
+   "debiti_consolidati_banche": 0.0,
+   "debiti_breve_banche": null,
+   "debiti_consolidati": 24.0,
+   "cash_flow": 8.0,
+   "utile_corrente_ante_gestione_finanziaria": 7.0,
+   "debiti_breve_fornitori": 94.0
+  },
+  {
+   "data_bilancio": "31/12/2022",
+   "ricavi": 132.0,
+   "mol": 6.0,
+   "saldo_ricavi_oneri_diversi": -2.0,
+   "risultato_ante_imposte": 4.0,
+   "imposte": 1.0,
+   "rimanenze": 93.0,
+   "liquidita": 6.0,
+   "attivo_breve": 381.0,
+   "attivo": 382.0,
+   "tfr": 16.0,
+   "debiti_breve": 294.0,
+   "passivo_breve": 294.0,
+   "patrimonio_netto": -11.0,
+   "utile_esercizio": 3.0,
+   "oneri_finanziari": 0.0,
+   "debiti_consolidati_banche": 1.0,
+   "debiti_breve_banche": 0.0,
+   "debiti_consolidati": 83.0,
+   "cash_flow": 6.0,
+   "utile_corrente_ante_gestione_finanziaria": 4.0,
+   "debiti_breve_fornitori": 100.0
+  },
+  {
+   "data_bilancio": "31/12/2023",
+   "ricavi": 141.0,
+   "mol": -4.0,
+   "saldo_ricavi_oneri_diversi": 14.0,
+   "risultato_ante_imposte": 9.0,
+   "imposte": 2.0,
+   "rimanenze": 93.0,
+   "liquidita": 9.0,
+   "attivo_breve": 356.0,
+   "attivo": 363.0,
+   "tfr": 18.0,
+   "debiti_breve": 261.0,
+   "passivo_breve": 261.0,
+   "patrimonio_netto": -4.0,
+   "utile_esercizio": 7.0,
+   "oneri_finanziari": 0.0,
+   "debiti_consolidati_banche": 1.0,
+   "debiti_breve_banche": 0.0,
+   "debiti_consolidati": 88.0,
+   "cash_flow": 10.0,
+   "utile_corrente_ante_gestione_finanziaria": 9.0,
+   "debiti_breve_fornitori": 101.0
+  }
+ ],
+ "pratica": {
+  "tipo_cliente": "Returning customer",
+  "nota": "negative_equity"
+ },
+ "anagrafica": {
+  "ragione_sociale": "Chimica Ferrandia S.r.l.",
+  "macro_settore": "Agriculture, Industry & Manufacturing",
+  "classe_dimensionale": "Revenue below EUR 5M",
+  "segmento": {
+   "chiave": "industria_lower",
+   "etichetta": "Agriculture, Industry & Manufacturing · revenue below EUR 5M"
+  },
+  "eta_azienda_anni": 22.134435
+ },
+ "rapporto_leasys": {
+  "cliente_dal": "2017-10-05",
+  "stato_plafond": "Expired",
+  "scadenza_plafond": "2024-01-07",
+  "esposizione_in_essere": 0.0,
+  "plafond_concesso": 30000.0,
+  "plafond_in_valutazione": 32000.0,
+  "fascia_scaduto": "No past due",
+  "canoni_scaduti": 0.0,
+  "oneri_accessori_scaduti": 0.0,
+  "perdita_fiscale": 0.0,
+  "deposito_cauzionale": 0.0,
+  "rifiuti_precedenti": "Yes · 1 application rejected (2024)",
+  "garanzie": "Personal guarantee of the managing director (application of 2024)",
+  "piani_di_rientro": "None"
+ },
+ "flotta": {
+  "contratti_attivi": 0,
+  "veicoli_in_pipeline": 0,
+  "impegno_mensile": "€ 0 current + € 720 new request (1 vehicle) = € 720",
+  "canone_mensile_attuale": 0.0,
+  "canone_mensile_nuovo": 720.0,
+  "sinistri": "None",
+  "servizi": "None",
+  "riacquisto": "None"
+ },
+ "modello": {
+  "nome": "Leasys Financial Index (LFI)",
+  "versione": "Run O · fixed core",
+  "tagli_classi_lfi_pd": [
    0.006187781657340546,
    0.015126294306543511,
    0.03135440708411206,
    0.051596325904445246,
    0.08868207243027773
   ],
-  "indicator_class_cuts_percentile": [
+  "tagli_classi_indicatori_percentile": [
    20,
    50,
    75,
    90
   ],
-  "override": "negative equity -> highest class"
+  "override": "patrimonio netto negativo -> classe massima"
  },
- "case_id": "LFI-04",
- "application": {
-  "scoring_month": "2025-08",
-  "customer_type": "Returning customer",
-  "note": "negative_equity"
- },
- "company": {
-  "name": "Chimica Ferrandia S.r.l.",
-  "tax_code": "15471829993",
-  "id_bp": "4942573",
-  "ateco_code": "20.51.02",
-  "ateco_division": "20",
-  "sector": "Agriculture, Industry & Manufacturing",
-  "size_class": "Revenue below EUR 5M",
-  "segment": {
-   "key": "industria_lower",
-   "label": "Agriculture, Industry & Manufacturing · revenue below EUR 5M"
-  },
-  "age_years": 22.134435
- },
- "relationship": {
-  "customer_since": "2017-10-05",
-  "plafond_status": "Expired",
-  "plafond_expiry": "2024-01-07",
-  "outstanding": 0.0,
-  "plafond_granted": 30000.0,
-  "plafond_under_review": 32000.0,
-  "past_due_band": "No past due",
-  "past_due_fees": 0.0,
-  "past_due_extra_fees": 0.0,
-  "tax_loss": 0.0,
-  "security_deposit": 0.0,
-  "previous_rejections": "Yes · 1 application rejected (2024)",
-  "guarantees": "Personal guarantee of the managing director (application of 2024)",
-  "repayment_plans": "None"
- },
- "fleet": {
-  "active_contracts": 0,
-  "pipeline_vehicles": 0,
-  "monthly_commitment": "€ 0 current + € 720 new request (1 vehicle) = € 720",
-  "monthly_current": 0.0,
-  "monthly_new": 720.0,
-  "claims": "None",
-  "services": "None",
-  "buyback": "None"
- },
- "financial_statements": {
-  "years": [
-   2021,
-   2022,
-   2023
-  ],
-  "items_eur": {
-   "revenue": [
-    121000.0,
-    132000.0,
-    141000.0
-   ],
-   "ebit": [
-    7000.0,
-    4000.0,
-    9000.0
-   ],
-   "financial_expenses": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "pre_tax_result": [
-    7000.0,
-    4000.0,
-    9000.0
-   ],
-   "taxes": [
-    1000.0,
-    1000.0,
-    2000.0
-   ],
-   "net_income": [
-    6000.0,
-    3000.0,
-    7000.0
-   ],
-   "cash_flow": [
-    8000.0,
-    6000.0,
-    10000.0
-   ],
-   "inventories": [
-    107000.0,
-    93000.0,
-    93000.0
-   ],
-   "liquidity": [
-    13000.0,
-    6000.0,
-    9000.0
-   ],
-   "current_assets": [
-    403000.0,
-    381000.0,
-    356000.0
-   ],
-   "total_assets": [
-    404000.0,
-    382000.0,
-    363000.0
-   ],
-   "equity": [
-    -14000.0,
-    -11000.0,
-    -4000.0
-   ],
-   "severance_provision": [
-    15000.0,
-    16000.0,
-    18000.0
-   ],
-   "long_term_debt": [
-    24000.0,
-    83000.0,
-    88000.0
-   ],
-   "bank_debt_long": [
-    0.0,
-    1000.0,
-    1000.0
-   ],
-   "short_term_debt": [
-    379000.0,
-    294000.0,
-    261000.0
-   ],
-   "bank_debt_short": [
-    null,
-    0.0,
-    0.0
-   ],
-   "trade_payables_short": [
-    94000.0,
-    100000.0,
-    101000.0
-   ],
-   "current_liabilities": [
-    379000.0,
-    294000.0,
-    261000.0
-   ],
-   "ebitda": [
-    7000.0,
-    4000.0,
-    10000.0
-   ],
-   "bank_debt": [
-    0,
-    1000.0,
-    1000.0
-   ]
-  },
-  "ratios": {
-   "quick_ratio": [
-    0.781003,
-    0.979592,
-    1.007663
-   ],
-   "ebitda_su_attivo": [
-    0.017327,
-    0.010471,
-    0.027548
-   ]
-  },
-  "context_ratios": {
-   "equity_ratio": {
-    "values": [
-     -0.034653,
-     -0.028796,
-     -0.011019
-    ],
-    "status": [
-     "ok",
-     "ok",
-     "ok"
-    ],
-    "segment_median": 0.19333
-   },
-   "current_ratio": {
-    "values": [
-     1.063325,
-     1.295918,
-     1.363985
-    ],
-    "status": [
-     "ok",
-     "ok",
-     "ok"
-    ],
-    "segment_median": 1.328076
-   },
-   "nfp_su_ebit": {
-    "values": [
-     -1.857143,
-     -1.25,
-     -0.888889
-    ],
-    "status": [
-     "net_cash",
-     "net_cash",
-     "net_cash"
-    ],
-    "segment_median": -0.416667
-   },
-   "net_cash_su_ricavi": {
-    "values": [
-     0.107438,
-     0.037879,
-     0.056738
-    ],
-    "status": [
-     "ok",
-     "ok",
-     "ok"
-    ],
-    "segment_median": 0.02924
-   },
-   "interest_coverage": {
-    "values": [
-     null,
-     null,
-     null
-    ],
-    "status": [
-     "no_financial_charges",
-     "no_financial_charges",
-     "no_financial_charges"
-    ],
-    "segment_median": 8.769231
-   },
-   "roa": {
-    "values": [
-     0.017327,
-     0.010471,
-     0.024793
-    ],
-    "status": [
-     "ok",
-     "ok",
-     "ok"
-    ],
-    "segment_median": 0.052242
-   },
-   "ebitda_margin": {
-    "values": [
-     0.057851,
-     0.030303,
-     0.070922
-    ],
-    "status": [
-     "ok",
-     "ok",
-     "ok"
-    ],
-    "segment_median": 0.080105
-   }
-  }
- },
- "lfi": {
+ "risultato_lfi": {
   "pd": 0.015119,
-  "pd_band_90": {
-   "low": 0.012336,
-   "high": 0.017973
+  "banda_pd_90": {
+   "min": 0.012336,
+   "max": 0.017973
   },
-  "class": {
-   "from_pd": 2,
-   "final": 6,
-   "n_classes": 6,
-   "override": "negative_equity"
+  "classe": {
+   "da_pd": 2,
+   "finale": 6,
+   "n_classi": 6,
+   "override": "patrimonio_netto_negativo"
   },
-  "negative_equity": true,
-  "missing_indicators": 0,
-  "segment": {
-   "n_applications": 7552,
-   "pd_mean": 0.026564,
-   "pd_median": 0.02021,
-   "pd_percentile": 40.7
+  "patrimonio_netto_negativo": true,
+  "indicatori_mancanti": 0,
+  "segmento": {
+   "n_pratiche": 7552,
+   "pd_media": 0.026564,
+   "pd_mediana": 0.02021,
+   "percentile_pd": 40.7
   },
-  "portfolio": {
-   "n_applications": 57014,
-   "pd_mean": 0.033275,
-   "observed_default_rate": 0.02687,
-   "pd_percentile": 38.8
+  "portafoglio": {
+   "n_pratiche": 57014,
+   "pd_media": 0.033275,
+   "tasso_default_osservato": 0.02687,
+   "percentile_pd": 38.8
   },
-  "history": {
-   "years": [
+  "storico": {
+   "anni": [
     2021,
     2022,
     2023
@@ -321,315 +180,425 @@
     0.017368,
     0.015119
    ],
-   "class": [
+   "classe": [
     6,
     6,
     6
    ],
-   "negative_equity": [
+   "patrimonio_netto_negativo": [
     true,
     true,
     true
    ]
   }
  },
- "indicators": {
-  "indicator_1": {
-   "name": "Cash buffer",
-   "key": "liquidita_su_attivo",
-   "family": "Liquidity",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": 0.024793,
-   "segment_median": 0.085848,
-   "portfolio_percentile": 19.3,
-   "sub_index": {
-    "pd": 0.043246,
-    "segment_mean_pd": 0.02873,
-    "risk_percentile": 76.1,
-    "class": 4
+ "rapporti_di_bilancio": {
+  "quick_ratio": [
+   0.781003,
+   0.979592,
+   1.007663
+  ],
+  "ebitda_su_attivo": [
+   0.017327,
+   0.010471,
+   0.027548
+  ],
+  "indici_contesto": {
+   "equity_ratio": {
+    "valori": [
+     -0.034653,
+     -0.028796,
+     -0.011019
+    ],
+    "stato": [
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "mediana_segmento": 0.19333
    },
-   "history": {
-    "years": [
+   "current_ratio": {
+    "valori": [
+     1.063325,
+     1.295918,
+     1.363985
+    ],
+    "stato": [
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "mediana_segmento": 1.328076
+   },
+   "nfp_su_ebit": {
+    "valori": [
+     -1.857143,
+     -1.25,
+     -0.888889
+    ],
+    "stato": [
+     "net_cash",
+     "net_cash",
+     "net_cash"
+    ],
+    "mediana_segmento": -0.416667
+   },
+   "net_cash_su_ricavi": {
+    "valori": [
+     0.107438,
+     0.037879,
+     0.056738
+    ],
+    "stato": [
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "mediana_segmento": 0.02924
+   },
+   "interest_coverage": {
+    "valori": [
+     null,
+     null,
+     null
+    ],
+    "stato": [
+     "no_financial_charges",
+     "no_financial_charges",
+     "no_financial_charges"
+    ],
+    "mediana_segmento": 8.769231
+   },
+   "roa": {
+    "valori": [
+     0.017327,
+     0.010471,
+     0.024793
+    ],
+    "stato": [
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "mediana_segmento": 0.052242
+   },
+   "ebitda_margin": {
+    "valori": [
+     0.057851,
+     0.030303,
+     0.070922
+    ],
+    "stato": [
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "mediana_segmento": 0.080105
+   }
+  }
+ },
+ "indicatori": {
+  "indicatore_1": {
+   "nome": "Cash buffer",
+   "chiave": "liquidita_su_attivo",
+   "famiglia": "Liquidity",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": 0.024793,
+   "mediana_segmento": 0.085848,
+   "percentile_portafoglio": 19.3,
+   "sottoindice": {
+    "pd": 0.043246,
+    "pd_media_segmento": 0.02873,
+    "percentile_rischio": 76.1,
+    "classe": 4
+   },
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.032178,
      0.015707,
      0.024793
     ]
    }
   },
-  "indicator_2": {
-   "name": "Sharp rise in quick ratio",
-   "key": "quick_ratio_aumento_estremo",
-   "family": "Liquidity dynamics",
-   "shown_in_dashboard": true,
-   "component_show": false,
-   "value": 0.028071,
-   "segment_median": 0.006718,
-   "portfolio_percentile": 53.3,
-   "sub_index": {
+  "indicatore_2": {
+   "nome": "Sharp rise in quick ratio",
+   "chiave": "quick_ratio_aumento_estremo",
+   "famiglia": "Liquidity dynamics",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": false,
+   "valore": 0.028071,
+   "mediana_segmento": 0.006718,
+   "percentile_portafoglio": 53.3,
+   "sottoindice": {
     "pd": 0.023611,
-    "segment_mean_pd": 0.026849,
-    "risk_percentile": 0.0,
-    "class": 1
+    "pd_media_segmento": 0.026849,
+    "percentile_rischio": 0.0,
+    "classe": 1
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.0,
      0.198589,
      0.028071
     ]
    }
   },
-  "indicator_3": {
-   "name": "Severance provision on assets",
-   "key": "tfr_su_attivo",
-   "family": "Structure",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": 0.049587,
-   "segment_median": 0.031205,
-   "portfolio_percentile": 71.4,
-   "sub_index": {
+  "indicatore_3": {
+   "nome": "Severance provision on assets",
+   "chiave": "tfr_su_attivo",
+   "famiglia": "Structure",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": 0.049587,
+   "mediana_segmento": 0.031205,
+   "percentile_portafoglio": 71.4,
+   "sottoindice": {
     "pd": 0.018646,
-    "segment_mean_pd": 0.025952,
-    "risk_percentile": 28.6,
-    "class": 2
+    "pd_media_segmento": 0.025952,
+    "percentile_rischio": 28.6,
+    "classe": 2
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.037129,
      0.041885,
      0.049587
     ]
    }
   },
-  "indicator_4": {
-   "name": "Asset turnover",
-   "key": "asset_turnover",
-   "family": "Efficiency",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": 0.38843,
-   "segment_median": 1.114655,
-   "portfolio_percentile": 5.6,
-   "sub_index": {
+  "indicatore_4": {
+   "nome": "Asset turnover",
+   "chiave": "asset_turnover",
+   "famiglia": "Efficiency",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": 0.38843,
+   "mediana_segmento": 1.114655,
+   "percentile_portafoglio": 5.6,
+   "sottoindice": {
     "pd": 0.034038,
-    "segment_mean_pd": 0.027836,
-    "risk_percentile": 94.0,
-    "class": 5
+    "pd_media_segmento": 0.027836,
+    "percentile_rischio": 94.0,
+    "classe": 5
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.299505,
      0.34555,
      0.38843
     ]
    }
   },
-  "indicator_5": {
-   "name": "Asset turnover change (2Y)",
-   "key": "d_asset_turnover_2y",
-   "family": "Efficiency dynamics",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": 0.088925,
-   "segment_median": 0.032401,
-   "portfolio_percentile": 55.4,
-   "sub_index": {
+  "indicatore_5": {
+   "nome": "Asset turnover change (2Y)",
+   "chiave": "d_asset_turnover_2y",
+   "famiglia": "Efficiency dynamics",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": 0.088925,
+   "mediana_segmento": 0.032401,
+   "percentile_portafoglio": 55.4,
+   "sottoindice": {
     "pd": 0.022234,
-    "segment_mean_pd": 0.026478,
-    "risk_percentile": 0.0,
-    "class": 1
+    "pd_media_segmento": 0.026478,
+    "percentile_rischio": 0.0,
+    "classe": 1
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.040336,
      -0.188824,
      0.088925
     ]
    }
   },
-  "indicator_6": {
-   "name": "Revenue volatility (3Y)",
-   "key": "vol_ricavi_3y",
-   "family": "Revenue dynamics",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": 0.076269,
-   "segment_median": 0.242563,
-   "portfolio_percentile": 11.3,
-   "sub_index": {
+  "indicatore_6": {
+   "nome": "Revenue volatility (3Y)",
+   "chiave": "vol_ricavi_3y",
+   "famiglia": "Revenue dynamics",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": 0.076269,
+   "mediana_segmento": 0.242563,
+   "percentile_portafoglio": 11.3,
+   "sottoindice": {
     "pd": 0.015087,
-    "segment_mean_pd": 0.028578,
-    "risk_percentile": 9.2,
-    "class": 1
+    "pd_media_segmento": 0.028578,
+    "percentile_rischio": 9.2,
+    "classe": 1
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.500722,
      0.01109,
      0.076269
     ]
    }
   },
-  "indicator_7": {
-   "name": "Effective tax rate",
-   "key": "imposte_su_utile_ante",
-   "family": "Earnings quality",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": 0.222222,
-   "segment_median": 0.324324,
-   "portfolio_percentile": 23.9,
-   "sub_index": {
+  "indicatore_7": {
+   "nome": "Effective tax rate",
+   "chiave": "imposte_su_utile_ante",
+   "famiglia": "Earnings quality",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": 0.222222,
+   "mediana_segmento": 0.324324,
+   "percentile_portafoglio": 23.9,
+   "sottoindice": {
     "pd": 0.03121,
-    "segment_mean_pd": 0.027065,
-    "risk_percentile": 63.8,
-    "class": 3
+    "pd_media_segmento": 0.027065,
+    "percentile_rischio": 63.8,
+    "classe": 3
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.142857,
      0.25,
      0.222222
     ]
    }
   },
-  "indicator_8": {
-   "name": "Short-term debt on assets",
-   "key": "clca",
-   "family": "Leverage",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": 0.719008,
-   "segment_median": 0.519165,
-   "portfolio_percentile": 77.5,
-   "sub_index": {
+  "indicatore_8": {
+   "nome": "Short-term debt on assets",
+   "chiave": "clca",
+   "famiglia": "Leverage",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": 0.719008,
+   "mediana_segmento": 0.519165,
+   "percentile_portafoglio": 77.5,
+   "sottoindice": {
     "pd": 0.029776,
-    "segment_mean_pd": 0.027779,
-    "risk_percentile": 77.1,
-    "class": 4
+    "pd_media_segmento": 0.027779,
+    "percentile_rischio": 77.1,
+    "classe": 4
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.938119,
      0.769634,
      0.719008
     ]
    }
   },
-  "indicator_9": {
-   "name": "Asset growth (1Y)",
-   "key": "cagr_attivo_1y",
-   "family": "Growth dynamics",
-   "shown_in_dashboard": true,
-   "component_show": true,
-   "value": -0.049738,
-   "segment_median": 0.129683,
-   "portfolio_percentile": 17.0,
-   "sub_index": {
+  "indicatore_9": {
+   "nome": "Asset growth (1Y)",
+   "chiave": "cagr_attivo_1y",
+   "famiglia": "Growth dynamics",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": true,
+   "valore": -0.049738,
+   "mediana_segmento": 0.129683,
+   "percentile_portafoglio": 17.0,
+   "sottoindice": {
     "pd": 0.018406,
-    "segment_mean_pd": 0.027494,
-    "risk_percentile": 0.0,
-    "class": 1
+    "pd_media_segmento": 0.027494,
+    "percentile_rischio": 0.0,
+    "classe": 1
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.177843,
      -0.054455,
      -0.049738
     ]
    }
   },
-  "indicator_10": {
-   "name": "EBITDA on assets change (2Y)",
-   "key": "d_ebitda_su_attivo_2y",
-   "family": "Profitability dynamics",
-   "shown_in_dashboard": true,
-   "component_show": false,
-   "value": 0.010221,
-   "segment_median": 0.006672,
-   "portfolio_percentile": 51.4,
-   "sub_index": {
+  "indicatore_10": {
+   "nome": "EBITDA on assets change (2Y)",
+   "chiave": "d_ebitda_su_attivo_2y",
+   "famiglia": "Profitability dynamics",
+   "mostrato_in_dashboard": true,
+   "mostra_componenti": false,
+   "valore": 0.010221,
+   "mediana_segmento": 0.006672,
+   "percentile_portafoglio": 51.4,
+   "sottoindice": {
     "pd": 0.024195,
-    "segment_mean_pd": 0.027093,
-    "risk_percentile": 0.0,
-    "class": 1
+    "pd_media_segmento": 0.027093,
+    "percentile_rischio": 0.0,
+    "classe": 1
    },
-   "history": {
-    "years": [
+   "storico": {
+    "anni": [
      2021,
      2022,
      2023
     ],
-    "values": [
+    "valori": [
      0.000212,
      0.032891,
      0.010221
     ]
    }
   },
-  "indicator_11": {
-   "name": "Company age",
-   "key": "eta_azienda",
-   "family": "Company age",
-   "shown_in_dashboard": false,
-   "component_show": false,
-   "value": 22.134435,
-   "segment_median": 9.509888,
-   "portfolio_percentile": 81.1,
-   "sub_index": {
+  "indicatore_11": {
+   "nome": "Company age",
+   "chiave": "eta_azienda",
+   "famiglia": "Company age",
+   "mostrato_in_dashboard": false,
+   "mostra_componenti": false,
+   "valore": 22.134435,
+   "mediana_segmento": 9.509888,
+   "percentile_portafoglio": 81.1,
+   "sottoindice": {
     "pd": 0.0117,
-    "segment_mean_pd": 0.029811,
-    "risk_percentile": 17.7,
-    "class": 1
+    "pd_media_segmento": 0.029811,
+    "percentile_rischio": 17.7,
+    "classe": 1
    },
-   "history": null
+   "storico": null
   }
+ },
+ "metadati": {
+  "schema_version": "lfi-output/4",
+  "id_pratica": "LFI-04",
+  "generato_da": "df_out_v1_runO_solocore.parquet"
  }
 }

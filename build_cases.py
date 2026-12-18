@@ -1,6 +1,6 @@
 """Estrae i casi d'esempio per il mock-up AIDA dal df_out del Run O solocore.
 Uso: python build_cases.py <df_out.parquet> <cartella_output>
-Scrive un json per azienda (<case_id>.json, schema lfi-output/3), autosufficiente: input (bilanci, dati cliente) e
+Scrive un json per azienda (<case_id>.json, schema lfi-output/4, voci in italiano), autosufficiente: input (bilanci, dati cliente) e
 output del modello (PD, classe, indicatori) di quella pratica, con i riferimenti di segmento e di portafoglio che
 servono a leggerla. Struttura documentata in README.md.
 Nessun dato identificativo viene esportato (ne' codice fiscale, ne' id proposta)."""
@@ -198,6 +198,7 @@ cases = []
 for n, (i, note) in enumerate(picked, 1):
     r = df.loc[i]
     years = [int(r["annobil_lastbil-2"]), int(r["annobil_lastbil-1"]), int(r["annobil_lastbil"])]
+    raw = {k: [f(r[f"{v}_{l}"], 3) for l in LAGS] for k, v in ITEMS.items()}                 # migliaia di euro (come Cerved)
     fin = {k: [f(r[f"{v}_{l}"] * 1000, 0) for l in LAGS] for k, v in ITEMS.items()}          # euro
     fin["ebitda"] = [f((r[f"{ITEMS['mol']}_{l}"] + (0 if pd.isna(r[f"{ITEMS['saldo_diversi']}_{l}"]) else
                                                     r[f"{ITEMS['saldo_diversi']}_{l}"])) * 1000, 0) for l in LAGS]
@@ -233,7 +234,8 @@ for n, (i, note) in enumerate(picked, 1):
         size_class="Revenue above EUR 5M" if r["cl_dime"] == "sopra 5 mln" else "Revenue below EUR 5M",
         cluster=r["cluster"], customer_type={"NUOVO": "New customer", "ATTIVO": "Active customer",
                                             "RITORNO": "Returning customer"}[r["Tipo_Cliente"]],
-        years=years, financials_eur=fin, context_ratios=ctx,
+        years=years, financials_eur=fin, raw_k=raw, ateco_4=str(r["atecoCerved_6dgt"]).replace(".0", "").zfill(6)[:4],
+        context_ratios=ctx,
         ratio_history={k: [f(r[f"{k}_{l}"]) for l in LAGS] for k in RATIO_HIST},
         indicator_history=indicator_history(r, np.random.default_rng(7000 + n)),
         lfi=dict(xb=f(r["xb"]), pd_model=f(r["pd_hat"]), pd=f(r["pd_cal"]), pd_low=f(r["pd_cal_q_lo"]),
@@ -386,84 +388,122 @@ portfolio = dict(
     subindex_range={FAMILY[c]: [f(df[f"subscore_fam_{FAMILY[c]}_pd"].min()), f(df[f"subscore_fam_{FAMILY[c]}_pd"].max())]
                     for c in CORE})
 # ---------------------------------------------------------------------------------------------------------------
-# JSON DI OUTPUT (schema lfi-output/2): un solo file con tutto cio' che la dashboard mostra.
-# Gli indicatori sono numerati (indicator_1 ... indicator_11); ognuno porta name (etichetta) e key (nome della
-# variabile del modello), cosi' l'output non dipende dai nomi tecnici e la chiave richiama il valore del modello.
-# Struttura documentata in README.md. Nessun marcatore di simulazione nel file: e' scritto come l'output reale
-# di produzione; cosa e' simulato nel mock-up e' documentato nel README.
+# JSON DI OUTPUT (schema lfi-output/4): un file per azienda, voci in italiano.
+# Il blocco iniziale (id_bp ... bilanci) e' l'INPUT della pratica nella struttura del motore di produzione: bilanci
+# in migliaia di euro, una riga per esercizio. Seguono i dati cliente Leasys e l'OUTPUT del modello (risultato_lfi,
+# indicatori). Struttura documentata in README.md. Nessun marcatore di simulazione nel file.
 # ---------------------------------------------------------------------------------------------------------------
+import datetime as dt                                                                              # noqa: E402
 from objects import COMPONENT_HIDDEN, DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
 
 ORDER = DISPLAY_INDICATORS + [k for k in IND_META if k not in DISPLAY_INDICATORS]   # i 10 mostrati, poi l'eta'
 IND_CLASS = lambda p: bisect_right(IND_CLASS_CUTS_PCT, p) + 1
 LFI_CLASS = lambda p: bisect_right(LFI_CLASS_CUTS, p) + 1
+SCHEMA_VERSION = "lfi-output/4"
+MODEL_BLOCK = {"nome": MODEL_INFO["name"], "versione": MODEL_INFO["version"],
+               "tagli_classi_lfi_pd": LFI_CLASS_CUTS, "tagli_classi_indicatori_percentile": IND_CLASS_CUTS_PCT,
+               "override": "patrimonio netto negativo -> classe massima"}
+# voce del bilancio nel json (migliaia di euro) -> chiave interna (items di Cerved)
+BILANCIO = {"ricavi": "revenue", "mol": "mol", "saldo_ricavi_oneri_diversi": "saldo_diversi",
+            "risultato_ante_imposte": "pre_tax_result", "imposte": "taxes", "rimanenze": "inventories",
+            "liquidita": "liquidity", "attivo_breve": "current_assets", "attivo": "total_assets",
+            "tfr": "severance_provision", "debiti_breve": "short_term_debt", "passivo_breve": "current_liabilities",
+            "patrimonio_netto": "equity", "utile_esercizio": "net_income", "oneri_finanziari": "financial_expenses",
+            "debiti_consolidati_banche": "bank_debt_long", "debiti_breve_banche": "bank_debt_short",
+            "debiti_consolidati": "long_term_debt", "cash_flow": "cash_flow",
+            "utile_corrente_ante_gestione_finanziaria": "ebit", "debiti_breve_fornitori": "trade_payables_short"}
+RAPPORTO = {"customer_since": "cliente_dal", "plafond_status": "stato_plafond", "plafond_expiry": "scadenza_plafond",
+            "outstanding": "esposizione_in_essere", "plafond_granted": "plafond_concesso",
+            "plafond_under_review": "plafond_in_valutazione", "past_due_band": "fascia_scaduto",
+            "past_due_fees": "canoni_scaduti", "past_due_extra_fees": "oneri_accessori_scaduti",
+            "tax_loss": "perdita_fiscale", "security_deposit": "deposito_cauzionale",
+            "previous_rejections": "rifiuti_precedenti", "guarantees": "garanzie", "repayment_plans": "piani_di_rientro"}
+FLOTTA = {"active_contracts": "contratti_attivi", "pipeline_vehicles": "veicoli_in_pipeline",
+          "monthly_commitment": "impegno_mensile", "monthly_current": "canone_mensile_attuale",
+          "monthly_new": "canone_mensile_nuovo", "claims": "sinistri", "services": "servizi", "buyback": "riacquisto"}
+MESI = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
-SCHEMA_VERSION = "lfi-output/3"
-MODEL_BLOCK = {"name": MODEL_INFO["name"], "version": MODEL_INFO["version"],
-               "lfi_class_cuts_pd": LFI_CLASS_CUTS, "indicator_class_cuts_percentile": IND_CLASS_CUTS_PCT,
-               "override": "negative equity -> highest class"}
+def date_fields(c: dict, rng) -> dict:
+    """data_richiesta (formato Oracle) e date societarie, coerenti con il mese di scoring e con l'eta' dell'azienda."""
+    y, m = (int(x) for x in c["scoring_month"].split("-"))
+    h, mi, s, us = int(rng.integers(8, 19)), int(rng.integers(0, 60)), int(rng.integers(0, 60)), int(rng.integers(0, 10**6))
+    req = dt.datetime(y, m, int(rng.integers(1, 28)), h, mi, s, us)
+    age_days = round((c["indicators"]["eta_azienda"]["value"] or 1.0) * 365.25)
+    costitutivo = req.date() - dt.timedelta(days=age_days)
+    iscrizione = costitutivo + dt.timedelta(days=int(rng.integers(5, 25)))
+    inizio = min(iscrizione + dt.timedelta(days=int(rng.integers(0, 700))), req.date() - dt.timedelta(days=30))
+    h12 = (h % 12) or 12
+    richiesta = f"{req.day:02d}-{MESI[m - 1]}-{y % 100:02d} {h12:02d}.{mi:02d}.{s:02d}.{us:06d} {'AM' if h < 12 else 'PM'}"
+    return {"data_richiesta": richiesta, "data_inizio_attivita": inizio.isoformat(),
+            "data_atto_costitutivo": costitutivo.isoformat(), "data_iscrizione_cciaa": iscrizione.isoformat(),
+            "data_inizio_stato_attivita": inizio.isoformat()}
 
 
-def to_output(c: dict) -> dict:
+def to_output(c: dict, n: int) -> dict:
     lfi, cust, ih = c["lfi"], c["customer"], c["indicator_history"]
     cls_pd = LFI_CLASS(lfi["pd"])
     final = len(LFI_CLASS_CUTS) + 1 if lfi["negative_equity"] else cls_pd
     hist = c["lfi_history"]
     hist_cls = [len(LFI_CLASS_CUTS) + 1 if ne else LFI_CLASS(p) for p, ne in zip(hist["pd"], hist["negative_equity"])]
-    indicators = {}
+    indicatori = {}
     for i, k in enumerate(ORDER, 1):
         ind, m = c["indicators"][k], IND_META[k]
         h = ih.get(k)
-        indicators[f"indicator_{i}"] = {
-            "name": m["label"], "key": k, "family": m["family_label"], "shown_in_dashboard": k in DISPLAY_INDICATORS,
-            "component_show": k not in COMPONENT_HIDDEN,
-            "value": ind["value"], "segment_median": ind["cluster_median"],
-            "portfolio_percentile": ind["portfolio_pct"],
-            "sub_index": {"pd": ind["sub_pd"], "segment_mean_pd": ind["sub_pd_cluster_mean"],
-                          "risk_percentile": ind["sub_pct"], "class": IND_CLASS(ind["sub_pct"])},
-            "history": ({"years": c["years"], "values": h["values"]} if h else None)}
+        indicatori[f"indicatore_{i}"] = {
+            "nome": m["label"], "chiave": k, "famiglia": m["family_label"], "mostrato_in_dashboard": k in DISPLAY_INDICATORS,
+            "mostra_componenti": k not in COMPONENT_HIDDEN,
+            "valore": ind["value"], "mediana_segmento": ind["cluster_median"],
+            "percentile_portafoglio": ind["portfolio_pct"],
+            "sottoindice": {"pd": ind["sub_pd"], "pd_media_segmento": ind["sub_pd_cluster_mean"],
+                            "percentile_rischio": ind["sub_pct"], "classe": IND_CLASS(ind["sub_pct"])},
+            "storico": ({"anni": c["years"], "valori": h["values"]} if h else None)}
     comp = cust["company"]
+    ateco4 = c["ateco_4"]
+    bilanci = [{"data_bilancio": f"31/12/{y}", **{voce: c["raw_k"][k][j] for voce, k in BILANCIO.items()}}
+               for j, y in enumerate(c["years"])]
     return {
-        "schema_version": SCHEMA_VERSION,
-        "generated_from": "df_out_v1_runO_solocore.parquet",
-        "model": MODEL_BLOCK,
-        "case_id": c["case_id"],
-        "application": {"scoring_month": c["scoring_month"], "customer_type": c["customer_type"], "note": c["note"]},
-        "company": {"name": comp["name"], "tax_code": comp["tax_code"], "id_bp": comp["id_bp"],
-                    "ateco_code": comp["ateco"], "ateco_division": c["ateco_2dgt"], "sector": c["sector"],
-                    "size_class": c["size_class"], "segment": {"key": c["cluster"], "label": comp["cluster"]},
-                    "age_years": c["indicators"]["eta_azienda"]["value"]},
-        "relationship": cust["relationship"],
-        "fleet": cust["fleet"],
-        "financial_statements": {
-            "years": c["years"], "items_eur": c["financials_eur"],
-            "ratios": {k: c["ratio_history"][k] for k in ("quick_ratio", "ebitda_su_attivo")},
-            "context_ratios": c["context_ratios"]},
-        "lfi": {
-            "pd": lfi["pd"], "pd_band_90": {"low": lfi["pd_low"], "high": lfi["pd_high"]},
-            "class": {"from_pd": cls_pd, "final": final, "n_classes": len(LFI_CLASS_CUTS) + 1,
-                      "override": "negative_equity" if final != cls_pd else None},
-            "negative_equity": lfi["negative_equity"], "missing_indicators": lfi["n_missing_core"],
-            "segment": {"n_applications": portfolio["clusters"][c["cluster"]]["n"],
-                        "pd_mean": lfi["cluster_pd_mean"], "pd_median": portfolio["cluster_pd_median"][c["cluster"]],
-                        "pd_percentile": lfi["pd_pct_cluster"]},
-            "portfolio": {"n_applications": portfolio["n_applications"], "pd_mean": portfolio["pd_mean_all"],
-                          "observed_default_rate": portfolio["dr_observed"], "pd_percentile": lfi["pd_pct_portfolio"]},
-            "history": {"years": hist["years"], "pd": hist["pd"], "class": hist_cls,
-                        "negative_equity": hist["negative_equity"]}},
-        "indicators": indicators,
+        "id_bp": int(comp["id_bp"]), "codice_fiscale": comp["tax_code"],
+        **date_fields(c, np.random.default_rng(3000 + n)),
+        "ateco_cerved": ateco4, "ateco": ateco4, "ateco_bo": ateco4[:3], "ateco_i": None, "ateco_p": ateco4,
+        "bilanci": bilanci,
+        "pratica": {"tipo_cliente": c["customer_type"], "nota": c["note"]},
+        "anagrafica": {"ragione_sociale": comp["name"], "macro_settore": c["sector"], "classe_dimensionale": c["size_class"],
+                       "segmento": {"chiave": c["cluster"], "etichetta": comp["cluster"]},
+                       "eta_azienda_anni": c["indicators"]["eta_azienda"]["value"]},
+        "rapporto_leasys": {RAPPORTO[k]: v for k, v in cust["relationship"].items()},
+        "flotta": {FLOTTA[k]: v for k, v in cust["fleet"].items()},
+        "modello": MODEL_BLOCK,
+        "risultato_lfi": {
+            "pd": lfi["pd"], "banda_pd_90": {"min": lfi["pd_low"], "max": lfi["pd_high"]},
+            "classe": {"da_pd": cls_pd, "finale": final, "n_classi": len(LFI_CLASS_CUTS) + 1,
+                       "override": "patrimonio_netto_negativo" if final != cls_pd else None},
+            "patrimonio_netto_negativo": lfi["negative_equity"], "indicatori_mancanti": lfi["n_missing_core"],
+            "segmento": {"n_pratiche": portfolio["clusters"][c["cluster"]]["n"],
+                         "pd_media": lfi["cluster_pd_mean"], "pd_mediana": portfolio["cluster_pd_median"][c["cluster"]],
+                         "percentile_pd": lfi["pd_pct_cluster"]},
+            "portafoglio": {"n_pratiche": portfolio["n_applications"], "pd_media": portfolio["pd_mean_all"],
+                            "tasso_default_osservato": portfolio["dr_observed"], "percentile_pd": lfi["pd_pct_portfolio"]},
+            "storico": {"anni": hist["years"], "pd": hist["pd"], "classe": hist_cls,
+                        "patrimonio_netto_negativo": hist["negative_equity"]}},
+        "rapporti_di_bilancio": {
+            **{k: c["ratio_history"][k] for k in ("quick_ratio", "ebitda_su_attivo")},
+            "indici_contesto": {k: {"valori": v["values"], "stato": v["status"], "mediana_segmento": v["segment_median"]}
+                                for k, v in c["context_ratios"].items()}},
+        "indicatori": indicatori,
+        "metadati": {"schema_version": SCHEMA_VERSION, "id_pratica": c["case_id"],
+                     "generato_da": "df_out_v1_runO_solocore.parquet"},
     }
 
 
 # un file per azienda: via i file delle generazioni precedenti (solo quelli del mock-up, non altri json della cartella)
 for old in [*Path(OUT).glob("LFI-*.json"), *(Path(OUT) / n for n in ("lfi_output.json", "cases.json", "portfolio.json"))]:
     old.unlink(missing_ok=True)
-outputs = [to_output(c) for c in cases]
+outputs = [to_output(c, n) for n, c in enumerate(cases, 1)]
 for c in outputs:
-    with open(Path(OUT) / f"{c['case_id']}.json", "w", encoding="utf-8") as fh:
+    with open(Path(OUT) / f"{c['metadati']['id_pratica']}.json", "w", encoding="utf-8") as fh:
         json.dump(c, fh, indent=1, ensure_ascii=False)
 for c in outputs:
-    l = c["lfi"]
-    print(c["case_id"], c["company"]["segment"]["key"], "classe", l["class"]["final"], f"PD {l['pd']:.4%}",
-          c["company"]["name"])
+    l = c["risultato_lfi"]
+    print(c["metadati"]["id_pratica"], c["anagrafica"]["segmento"]["chiave"], "classe", l["classe"]["finale"],
+          f"PD {l['pd']:.4%}", c["anagrafica"]["ragione_sociale"])

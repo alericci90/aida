@@ -18,7 +18,7 @@
 #      registrata in logs/ai_analyst.jsonl.
 #   7. Chiavi di session_state con prefisso "lfi_ai_".
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1430"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1630"          # versione del mock-up: deve coincidere con app.py
 
 import hashlib
 import html

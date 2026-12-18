@@ -15,88 +15,75 @@ Per l'AI Analyst servono `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE
 | `functions.py` | Formattazione dei numeri, grafici, PDF |
 | `funzione_ai_azure_eng.py` | Prompt di sistema, blocco dati del caso, analisi iniziale e chat |
 | `style.py` | Tema (invariato) + stili dei componenti LFI in fondo |
-| `repository_lfi/LFI-01.json` … `LFI-10.json` | **Input e output del modello, un file per azienda** (schema sotto). Sono gli unici file di dati della dashboard |
+| `repository_lfi/LFI-01.json` … `LFI-10.json` | **Input e output del modello, un file per azienda, voci in italiano** (schema sotto). Sono gli unici file di dati della dashboard |
 | `tools/build_cases.py` | Genera i 10 json dal df_out: `python tools/build_cases.py <df_out.parquet> repository_lfi` |
 
 Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dice quale.
 
-## Input e output del modello: un json per azienda (schema `lfi-output/3`)
+## Input e output del modello: un json per azienda (schema `lfi-output/4`, voci in italiano)
 
-`repository_lfi/<case_id>.json`, uno per pratica. Ogni file e' autosufficiente: contiene i dati di input della
-pratica (bilanci, dati cliente), l'output del modello e la scheda del modello e i riferimenti di segmento e di
-portafoglio che servono a leggerlo. Non c'e' piu' un file unico con tutte le aziende: in produzione il motore di
-scoring scrivera' un file per ogni pratica. La dashboard legge tutti i json della cartella con schema `lfi-output/3`,
-in ordine di `case_id`, e ignora gli altri (per esempio un vecchio `lfi_output.json`).
+`repository_lfi/<id_pratica>.json`, uno per pratica. Ogni file e' autosufficiente. Il blocco iniziale (da `id_bp` a
+`bilanci`) e' l'**input** nella struttura del motore di produzione; seguono i dati cliente Leasys e l'**output** del
+modello con la scheda del modello e i riferimenti di segmento e di portafoglio. La dashboard legge tutti i json della
+cartella con `metadati.schema_version = lfi-output/4`, in ordine di `id_pratica`, e ignora gli altri.
 
 ```
 {
-  "schema_version": "lfi-output/3",
-  "generated_from": "df_out_v1_runO_solocore.parquet",
-  "model": {
-    "name", "version",
-    "lfi_class_cuts_pd": [5 tagli sulla PD calibrata -> 6 classi],
-    "indicator_class_cuts_percentile": [20, 50, 75, 90],
-    "override": "negative equity -> highest class"
-  },
-  "case_id": "LFI-01",
-  "application": {"scoring_month": "AAAA-MM", "customer_type", "note"},
-  "company": {
-    "name", "tax_code", "id_bp", "ateco_code", "ateco_division", "sector", "size_class",
-    "segment": {"key", "label"}, "age_years"
-  },
-  "relationship": {
-    "customer_since", "plafond_status", "plafond_expiry", "outstanding", "plafond_granted",
-    "plafond_under_review", "past_due_band", "past_due_fees", "past_due_extra_fees", "tax_loss",
-    "security_deposit", "previous_rejections", "guarantees", "repayment_plans"
-  },
-  "fleet": {
-    "active_contracts", "pipeline_vehicles", "monthly_commitment", "monthly_current", "monthly_new",
-    "claims", "services", "buyback"
-  },
-  "financial_statements": {
-    "years": [t-2, t-1, t],
-    "items_eur": { "<voce>": [t-2, t-1, t] },
-    "ratios": {"quick_ratio", "ebitda_su_attivo"},
-    "context_ratios": {                      // indici di contesto, NON nel modello LFI
+  "id_bp": 4203335, "codice_fiscale": "...",
+  "data_richiesta": "10-APR-25 11.55.23.829931 AM",
+  "data_inizio_attivita", "data_atto_costitutivo", "data_iscrizione_cciaa", "data_inizio_stato_attivita",   // AAAA-MM-GG
+  "ateco_cerved", "ateco", "ateco_bo", "ateco_i", "ateco_p",
+  "bilanci": [                                   // un elemento per esercizio, in MIGLIAIA di euro, dal piu' vecchio
+    {"data_bilancio": "31/12/2023", "ricavi", "mol", "saldo_ricavi_oneri_diversi", "risultato_ante_imposte", "imposte",
+     "rimanenze", "liquidita", "attivo_breve", "attivo", "tfr", "debiti_breve", "passivo_breve", "patrimonio_netto",
+     "utile_esercizio", "oneri_finanziari", "debiti_consolidati_banche", "debiti_breve_banche", "debiti_consolidati",
+     "cash_flow", "utile_corrente_ante_gestione_finanziaria", "debiti_breve_fornitori"}, ...],
+  "pratica": {"tipo_cliente", "nota"},
+  "anagrafica": {"ragione_sociale", "macro_settore", "classe_dimensionale", "segmento": {"chiave", "etichetta"}, "eta_azienda_anni"},
+  "rapporto_leasys": {"cliente_dal", "stato_plafond", "scadenza_plafond", "esposizione_in_essere", "plafond_concesso",
+     "plafond_in_valutazione", "fascia_scaduto", "canoni_scaduti", "oneri_accessori_scaduti", "perdita_fiscale",
+     "deposito_cauzionale", "rifiuti_precedenti", "garanzie", "piani_di_rientro"},     // importi in euro
+  "flotta": {"contratti_attivi", "veicoli_in_pipeline", "impegno_mensile", "canone_mensile_attuale",
+     "canone_mensile_nuovo", "sinistri", "servizi", "riacquisto"},
+  "modello": {"nome", "versione", "tagli_classi_lfi_pd": [5 tagli sulla PD -> 6 classi],
+              "tagli_classi_indicatori_percentile": [20, 50, 75, 90], "override"},
+  "risultato_lfi": {
+    "pd", "banda_pd_90": {"min", "max"},
+    "classe": {"da_pd", "finale", "n_classi", "override": null | "patrimonio_netto_negativo"},
+    "patrimonio_netto_negativo", "indicatori_mancanti",
+    "segmento": {"n_pratiche", "pd_media", "pd_mediana", "percentile_pd"},
+    "portafoglio": {"n_pratiche", "pd_media", "tasso_default_osservato", "percentile_pd"},
+    "storico": {"anni", "pd", "classe", "patrimonio_netto_negativo"}},
+  "rapporti_di_bilancio": {
+    "quick_ratio": [t-2, t-1, t], "ebitda_su_attivo": [t-2, t-1, t],
+    "indici_contesto": {                           // NON nel modello LFI
       "<equity_ratio | current_ratio | nfp_su_ebit | net_cash_su_ricavi | interest_coverage | roa | ebitda_margin>": {
-        "values": [t-2, t-1, t],             // null se lo stato non e' "ok"
-        "status": ["ok | ebit_not_positive | net_cash | no_financial_charges | not_available", ...],
-        "segment_median": 0.0
-      }
-    }
-  },
-  "lfi": {
-    "pd", "pd_band_90": {"low", "high"},
-    "class": {"from_pd", "final", "n_classes", "override": null | "negative_equity"},
-    "negative_equity", "missing_indicators",
-    "segment": {"n_applications", "pd_mean", "pd_median", "pd_percentile"},   // segmento dell'azienda
-    "portfolio": {"n_applications", "pd_mean", "observed_default_rate", "pd_percentile"},
-    "history": {"years", "pd", "class", "negative_equity"}
-  },
-  "indicators": {
-    "indicator_1": {
-      "name": "Cash buffer",
-      "key": "liquidita_su_attivo",
-      "family": "Liquidity",
-      "shown_in_dashboard": true,
-      "component_show": true,              // pastiglia "Components" nella riga dell'indicatore: true | false
-      "value", "segment_median", "portfolio_percentile",
-      "sub_index": {"pd", "segment_mean_pd", "risk_percentile", "class"},
-      "history": {"years", "values"}
-    },
+        "valori": [t-2, t-1, t],                   // null se lo stato non e' "ok"
+        "stato": ["ok | ebit_not_positive | net_cash | no_financial_charges | not_available", ...],
+        "mediana_segmento": 0.0}}},
+  "indicatori": {
+    "indicatore_1": {"nome": "Cash buffer", "chiave": "liquidita_su_attivo", "famiglia": "Liquidity",
+       "mostrato_in_dashboard": true,
+       "mostra_componenti": true,                  // pastiglia "Components" nella riga dell'indicatore
+       "valore", "mediana_segmento", "percentile_portafoglio",
+       "sottoindice": {"pd", "pd_media_segmento", "percentile_rischio", "classe"},
+       "storico": {"anni", "valori"}},
     ...
-    "indicator_11": {"name": "Company age", "key": "eta_azienda", "shown_in_dashboard": false, ...}
-  }
+    "indicatore_11": {"nome": "Company age", "chiave": "eta_azienda", "mostrato_in_dashboard": false, ...}},
+  "metadati": {"schema_version": "lfi-output/4", "id_pratica": "LFI-01", "generato_da": "..."}
 }
 ```
 
-- **Indicatori numerati**: `indicator_1` … `indicator_10` sono i 10 indicatori di bilancio mostrati nella dashboard, nell'ordine della pagina; `indicator_11` e' l'eta' dell'azienda (nel modello, non mostrata tra gli indicatori). `name` e' l'etichetta mostrata, `key` e' il nome della variabile del modello e richiama il valore calcolato e i metadati in `objects.INDICATORS`.
-- **Unita'**: PD, quote e percentuali come frazioni (0.0215 = 2.15%); percentili 0-100; importi in euro; date `AAAA-MM-GG`.
-- **`sub_index`**: PD della sola famiglia dell'indicatore; `risk_percentile` = quota del portafoglio con sottoindice piu' basso; `class` 1-5 dai tagli `indicator_class_cuts_percentile`.
+- **Voci in italiano, valori invariati**: le chiavi sono in italiano; le etichette mostrate in pagina (nomi degli indicatori, settori, stati) restano quelle inglesi della dashboard.
+- **Voci calcolate dal motore**: nel json non ci sono EBITDA (= `mol` + `saldo_ricavi_oneri_diversi`, saldo mancante = 0) e debiti verso banche totali (= oltre + entro 12 mesi): li ricalcola `lfi_engine.py` dalle voci di bilancio.
+- **ATECO**: la dashboard mostra il codice a 4 cifre di `ateco_cerved` (es. 29.32); la divisione a 2 cifre e' derivata.
+- **Indicatori numerati**: `indicatore_1` … `indicatore_10` sono i 10 indicatori mostrati, nell'ordine della pagina; `indicatore_11` e' l'eta' dell'azienda (nel modello, non mostrata). `chiave` e' il nome della variabile del modello e richiama i metadati in `objects.INDICATORS`.
+- **Unita'**: PD, quote e percentuali come frazioni (0.0215 = 2.15%); percentili 0-100; `bilanci` in migliaia di euro, importi di `rapporto_leasys` e `flotta` in euro.
+- **`sottoindice`**: PD della sola famiglia dell'indicatore; `percentile_rischio` = quota del portafoglio con sottoindice piu' basso; `classe` 1-5 dai tagli `tagli_classi_indicatori_percentile`.
 
 ## Dati reali e dati simulati
 - **Dal parquet del modello (reali)**: voci di bilancio, 11 indicatori, PD calibrata e banda, sottoindici di famiglia, confronti con il segmento e con il portafoglio, settore, dimensione, eta' dell'azienda, id_bp e codice ATECO.
-- **Simulati da `tools/build_cases.py` (realistici, non reali; seed fisso)**: nome e partita IVA (codice ufficio 999, inesistente); rapporti con Leasys e flotta, coerenti con la classe LFI, il tipo di cliente e l'eta' dell'azienda. I json non contengono marcatori di simulazione: e' scritto come l'output reale di produzione.
+- **Simulati da `tools/build_cases.py` (realistici, non reali; seed fisso)**: nome e partita IVA (codice ufficio 999, inesistente); `data_richiesta` e le quattro date societarie (coerenti con l'eta' dell'azienda); `ateco_bo` (prime 3 cifre) e `ateco_i` (vuoto); rapporti con Leasys e flotta, coerenti con la classe LFI, il tipo di cliente e l'eta' dell'azienda. I json non contengono marcatori di simulazione: e' scritto come l'output reale di produzione.
 - **Trend a 3 anni dello score integrato**: PD del modello sulle pratiche precedenti della stessa azienda: reale per 28 punti su 30, 2 simulati.
 - **Grafici a 3 anni degli indicatori**: mostrano l'indicatore stesso. Sui 10 casi 191 valori su 200 sono reali (2 ricalcolati dalle voci di bilancio), 9 simulati.
 
@@ -107,19 +94,19 @@ del segmento e senza grafici), 7 indici nell'ordine del foglio "indicatori chiav
 equity_ratio, current_ratio, nfp_su_ebit, net_cash_su_ricavi, interest_coverage, roa, ebitda_margin. Valori dalle colonne
 `<indice>_lastbil`, `_lastbil-1`, `_lastbil-2` del parquet; nfp_su_ebit e net_cash_su_ricavi non hanno colonne nel parquet
 e sono calcolati dalle voci (PFN = debiti bancari oltre + entro 12 mesi − liquidita', ciascuna con fillna(0)). Nessun grafico, nessun box di rischio 1-5, nessun radar. La mediana del segmento sull'ultimo bilancio
-resta nei json e nel blocco dati dell'AI Analyst;
+resta nei json (`mediana_segmento`) e nel blocco dati dell'AI Analyst;
 per interest_coverage calcolata solo sulle pratiche con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto
 1e4). Casi non significativi: nfp_su_ebit con EBIT <= 0 -> "n.s. (EBIT ≤ 0)", con PFN negativa ed EBIT > 0 -> "Net cash"
 (il valore resta nel json, stato `net_cash`); net_cash_su_ricavi con ricavi mancanti o <= 0 -> "n/a" (e' definito anche
 con EBIT <= 0; con segno esplicito: + cassa netta, − debito netto); interest_coverage con oneri
 finanziari nulli o mancanti -> "No financial charges"; valore mancante -> "n/a". La card "Bank Debt" e' la somma dei
-debiti verso banche entro e oltre 12 mesi (voce `bank_debt` in `items_eur`).
+debiti verso banche entro e oltre 12 mesi (somma calcolata dal motore).
 
 ## Scomposizione del numeratore di "Short-term debt on assets" (clca)
 
 Nella riga dell'indicatore, sotto valore e mediana: "of which Banks · Suppliers · Other" in quote dell'attivo
 dell'ultimo bilancio (sommano al valore dell'indicatore). Il json degli indicatori non cambia: la dashboard la calcola da
-`items_eur` (`short_term_debt`, `bank_debt_short`, `trade_payables_short` = voce Cerved 03.03.03, `total_assets`),
+`bilanci` (`debiti_breve`, `debiti_breve_banche`, `debiti_breve_fornitori` = voce Cerved 03.03.03, `attivo`),
 configurazione in `objects.INDICATOR_BREAKDOWN`. Fornitori a 0 con debiti a breve > 0 = dettaglio non compilato
 (regola `_fornitori` di ratios.py): "n/a" e la quota finisce in Other. Solo descrittiva: il modello usa il totale.
 
@@ -127,6 +114,6 @@ configurazione in `objects.INDICATOR_BREAKDOWN`. Fornitori a 0 con debiti a brev
 
 Ogni riga di Indicator Results ha, sotto valore e mediana, la pastiglia "Components" (ultimo bilancio, o gli esercizi indicati) con le grandezze di bilancio
 da cui nasce l'indicatore (configurazione in `objects.INDICATOR_COMPONENTS`). Per clca il "di cui" banche / fornitori /
-altri segue tra parentesi nella stessa pastiglia. Tutto calcolato dalla dashboard su `items_eur` e `ratios`. La pastiglia si accende o spegne per indicatore con la chiave
-`component_show` del json (presente in tutti gli indicatori; oggi false per Sharp rise in quick ratio, EBITDA on assets
+altri segue tra parentesi nella stessa pastiglia. Tutto calcolato dalla dashboard su `bilanci` e `rapporti_di_bilancio`. La pastiglia si accende o spegne per indicatore con la chiave
+`mostra_componenti` del json (presente in tutti gli indicatori; oggi false per Sharp rise in quick ratio, EBITDA on assets
 change (2Y) e Company age, elenco in `objects.COMPONENT_HIDDEN`).
