@@ -30,7 +30,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
 # Il server puo' tenere in memoria i moduli della versione precedente anche dopo che i file sono stati sostituiti: se
 # la versione caricata non coincide, il modulo viene ricaricato dal file prima di segnalarlo come non aggiornato.
-MOCKUP_BUILD = "2026-12-18.1730"
+MOCKUP_BUILD = "2026-12-18.1745"
 _MODULES = ("objects", "i18n", "style", "lfi_engine", "functions", "funzione_ai_azure_eng")   # ordine delle dipendenze
 
 
@@ -145,7 +145,7 @@ if modalita != "db":
     st.session_state.selected_company = None
     st.info(t("mode_disabled"))
 else:
-    _ids = list(cases)
+    _ids = sorted(cases, key=lambda k: (str(cases[k].get("name", k)).casefold(), k))   # ordine alfabetico per nome
     _choice = st.session_state.get("company_choice")
     selected_company = st.selectbox(t("select_company"), _ids, index=_ids.index(_choice) if _choice in _ids else 0,
                                     format_func=lambda k, _m={k: case_label(c) for k, c in cases.items()}: _m.get(k, k),

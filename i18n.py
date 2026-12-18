@@ -10,7 +10,7 @@
 #  - num(testo): separatori dei numeri (italiano: 1.234,5)
 #  Fuori da Streamlit (script, test) la lingua si fissa con set_lang().
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1745"          # versione del mock-up: deve coincidere con app.py
 
 from objects import (AREAS, AREAS_IT, BAND_DESCRIPTIONS, BAND_DESCRIPTIONS_IT, BAND_LABELS, BAND_LABELS_IT,
                      CLUSTER_LABELS, CLUSTER_LABELS_IT, CONTEXT_RATIOS, INDICATORS, VALUES_IT)
