@@ -10,7 +10,7 @@
 #  - num(testo): separatori dei numeri (italiano: 1.234,5)
 #  Fuori da Streamlit (script, test) la lingua si fissa con set_lang().
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1900"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
 
 from objects import (AREAS, AREAS_IT, BAND_DESCRIPTIONS, BAND_DESCRIPTIONS_IT, BAND_LABELS, BAND_LABELS_IT,
                      CLUSTER_LABELS, CLUSTER_LABELS_IT, CONTEXT_RATIOS, INDICATORS, VALUES_IT)
@@ -39,6 +39,15 @@ def lang() -> str:
 
 def is_it() -> bool:
     return lang() == "it"
+
+
+def pct_art(n: float) -> str:
+    """Percentuale con articolo per l'italiano ('del 46%', 'dell'80%'); in inglese solo '46%'."""
+    v = int(round(n))
+    if not is_it():
+        return f"{v}%"
+    elide = v in (8, 11, 18) or 80 <= v <= 89
+    return f"{'dell’' if elide else 'del '}{v}%"
 
 
 def num(s: str) -> str:
@@ -143,8 +152,8 @@ TEXT = {
     "in_line": {"en": "in line with", "it": "in linea con la"},
     "pd_vs_segment": {"en": "The PD is {versus} the average of the reference segment ({ratio}×) and higher than "
                             "{pct_seg}% of the applications of the same segment ({pct_port}% of the whole portfolio).",
-                      "it": "La PD è {versus} media del segmento di riferimento ({ratio}×) e più alta di quella di "
-                            "{pct_seg} richieste su 100 dello stesso segmento ({pct_port} su 100 nell'intero "
+                      "it": "La PD è {versus} media del segmento di riferimento ({ratio}×) e più alta di quella "
+                            "{pct_seg_art} delle richieste dello stesso segmento ({pct_port}% nell'intero "
                             "portafoglio)."},
     "integrated_title": {"en": "LEASYS FINANCIAL INDEX – Score Integrato",
                          "it": "LEASYS FINANCIAL INDEX – Score integrato"},
@@ -201,8 +210,8 @@ TEXT = {
     "lvl_in_line": {"en": "in line with", "it": "in linea con la"},
     "lvl_above": {"en": "above", "it": "superiore alla"},
     "lvl_well_above": {"en": "well above", "it": "ben superiore alla"},
-    "subindex_text": {"en": "On this indicator alone, default risk is {level} the average of its segment. {reading}",
-                      "it": "Su questo solo indicatore il rischio di default è {level} media del suo segmento. "
+    "subindex_text": {"en": "On this indicator, default risk is {level} the average of its segment. {reading}",
+                      "it": "Su questo indicatore il rischio di default è {level} media del suo segmento. "
                             "{reading}"},
     "trend_na": {"en": "{label}: the three-year trend is not available for all fiscal years.",
                  "it": "{label}: l'andamento a tre anni non è disponibile per tutti gli esercizi."},

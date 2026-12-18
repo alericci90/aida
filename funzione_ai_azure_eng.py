@@ -18,7 +18,7 @@
 #      registrata in logs/ai_analyst.jsonl.
 #   7. Chiavi di session_state con prefisso "lfi_ai_".
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1900"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
 
 import hashlib
 import html
@@ -29,7 +29,7 @@ from pathlib import Path
 import streamlit as st
 
 from functions import breakdown_text, fmt_context, indicator_breakdown, fmt_customer, fmt_eur, fmt_pct, fmt_ratio, fmt_value, na, ordinal
-from i18n import area_label, band_label, cluster_label, is_it, lang, loc, num, t, tv
+from i18n import area_label, band_label, cluster_label, is_it, lang, loc, num, pct_art, t, tv
 from lfi_engine import indicator_class, lfi_class, statement_age_months
 from objects import (CONTEXT_RATIOS, CUSTOMER_FIELDS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS, LFI_CLASS_CUTS,
                      LFI_CLASSES_PROVISIONAL, MODEL_INFO, MODEL_INFO_IT, OVERRIDE_NEGATIVE_EQUITY)
@@ -37,7 +37,7 @@ from objects import (CONTEXT_RATIOS, CUSTOMER_FIELDS, DISPLAY_INDICATORS, FINANC
 MAX_TURNS = 12                  # turni domanda / risposta inviati all'LLM (i dati del caso restano sempre)
 MAX_QUESTION_CHARS = 1500
 LOG_PATH = Path(__file__).resolve().parent / "logs" / "ai_analyst.jsonl"
-PROMPT_VERSION = "lfi-2026-12-18a"        # + lingua (en / it) nel log di ogni chiamata
+PROMPT_VERSION = "lfi-2026-12-18b"        # + lingua (en / it) nel log di ogni chiamata
 
 
 # =====================================================
@@ -147,7 +147,7 @@ CB = {
         override="Override applied: equity is negative, so the class moves from {m} (class given by the PD) to {f}",
         no_override="Override applied: none",
         seg_pd="Average PD of the segment: {pd} (this company: {r} times the segment average)",
-        position="Position in the portfolio: PD higher than {p}% of all applications and than {s}% of the "
+        position="Position in the portfolio: PD higher than {p} of all applications and than {s} of the "
                  "applications of the same segment",
         missing="Indicators not available: {n} of {tot}",
         history="LFI on the three statements (PD, class)", hist_item="{y} {pd} class {c}",
@@ -155,7 +155,7 @@ CB = {
         sub_head="FAMILY SUB-INDICES (PD on that family alone; indicator class 1-5; segment average of the "
                  "sub-index; share of the portfolio with a lower sub-index)",
         sub_line="{fam} (indicator: {lab}): {pd}; indicator class {c} of 5; segment average {avg}; riskier than "
-                 "{p}% of the portfolio",
+                 "{p} of the portfolio",
         ind_head="INDICATORS (value; position among all applications; segment median; values on the three "
                  "statements)",
         ind_pos="{o} percentile of the portfolio; segment median {med}",
@@ -192,15 +192,15 @@ CB = {
                  "dalla PD) a {f}",
         no_override="Override applicato: nessuno",
         seg_pd="PD media del segmento: {pd} (questa azienda: {r} volte la media del segmento)",
-        position="Posizione nel portafoglio: PD più alta di quella di {p} richieste su 100 dell'intero portafoglio e "
-                 "di {s} richieste su 100 dello stesso segmento",
+        position="Posizione nel portafoglio: PD più alta di quella {p} delle richieste dell'intero portafoglio e "
+                 "di quella {s} delle richieste dello stesso segmento",
         missing="Indicatori non disponibili: {n} su {tot}",
         history="LFI sui tre bilanci (PD, classe)", hist_item="{y} {pd} classe {c}",
         hist_none="{y} non valutato (nessuna richiesta su quel bilancio)",
         sub_head="SOTTOINDICI DI FAMIGLIA (PD sulla sola famiglia; classe dell'indicatore 1-5; media del segmento "
                  "del sottoindice; quota del portafoglio con un sottoindice più basso)",
         sub_line="{fam} (indicatore: {lab}): {pd}; classe dell'indicatore {c} su 5; media del segmento {avg}; "
-                 "sottoindice più rischioso di quello di {p} richieste su 100 del portafoglio",
+                 "sottoindice più rischioso di quello {p} del portafoglio",
         ind_head="INDICATORI (valore; posizione tra tutte le richieste; mediana del segmento; valori sui tre "
                  "bilanci)",
         ind_pos="{o} percentile del portafoglio; mediana del segmento {med}",
@@ -266,7 +266,7 @@ def build_case_block(case: dict, cls: dict, proposal: dict | None = None, custom
              + (P["provisional"] if LFI_CLASSES_PROVISIONAL else ""))
     L.append(P["override"].format(m=cls["model"], f=cls["final"]) if cls["overridden"] else P["no_override"])
     L.append(P["seg_pd"].format(pd=fmt_pct(lfi["cluster_pd_mean"]), r=fmt_ratio(lfi["pd"] / lfi["cluster_pd_mean"], 2)))
-    L.append(P["position"].format(p=f"{lfi['pd_pct_portfolio']:.0f}", s=f"{lfi['pd_pct_cluster']:.0f}"))
+    L.append(P["position"].format(p=pct_art(lfi['pd_pct_portfolio']), s=pct_art(lfi['pd_pct_cluster'])))
     L.append(P["missing"].format(n=lfi["n_missing_core"], tot=len(INDICATORS)))
     hist = case.get("lfi_history")
     if hist:
@@ -282,7 +282,7 @@ def build_case_block(case: dict, cls: dict, proposal: dict | None = None, custom
         m, ind = INDICATORS[k], case["indicators"][k]
         L.append(P["sub_line"].format(fam=loc(m, "family_label"), lab=loc(m, "label"), pd=fmt_pct(ind["sub_pd"]),
                                       c=indicator_class(ind["sub_pct"])["final"],
-                                      avg=fmt_pct(ind["sub_pd_cluster_mean"]), p=f"{ind['sub_pct']:.0f}"))
+                                      avg=fmt_pct(ind["sub_pd_cluster_mean"]), p=pct_art(ind['sub_pct'])))
 
     L.append("")
     L.append(P["ind_head"])

@@ -30,7 +30,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
 # Il server puo' tenere in memoria i moduli della versione precedente anche dopo che i file sono stati sostituiti: se
 # la versione caricata non coincide, il modulo viene ricaricato dal file prima di segnalarlo come non aggiornato.
-MOCKUP_BUILD = "2026-12-18.1900"
+MOCKUP_BUILD = "2026-12-18.1730"
 _MODULES = ("objects", "i18n", "style", "lfi_engine", "functions", "funzione_ai_azure_eng")   # ordine delle dipendenze
 
 
@@ -57,7 +57,7 @@ from functions import (class_badge, class_radar, class_scale, context_ratio_tabl
                        genera_pdf_lfi, indicator_summary_table, score_trend_comment, sparkline, subindex_description,
                        trend_comment)
 from funzione_ai_azure_eng import lfi_ai_component
-from i18n import LANGS, band_description, cluster_label, lang, loc, t, tv
+from i18n import LANGS, band_description, cluster_label, lang, loc, pct_art, t, tv
 from lfi_engine import (case_label, indicator_class, lfi_class, load_cases, load_customer,
                         statement_age_months)
 from objects import (CUSTOMER_FIELDS,
@@ -240,7 +240,7 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
             f'<div class="aida-ind-value">{t("ref_segment")} &nbsp; <b>{cluster_label(case["cluster"])}</b>'
             f' &nbsp;·&nbsp; {t("avg_pd")} <b>{fmt_pct(lfi["cluster_pd_mean"])}</b></div>'
             f'<div class="aida-ind-desc">'
-            + t("pd_vs_segment", versus=versus, ratio=fmt_ratio(ratio, 2), pct_seg=f"{lfi['pd_pct_cluster']:.0f}",
+            + t("pd_vs_segment", versus=versus, ratio=fmt_ratio(ratio, 2), pct_seg=f"{lfi['pd_pct_cluster']:.0f}", pct_seg_art=pct_art(lfi['pd_pct_cluster']),
                 pct_port=f"{lfi['pd_pct_portfolio']:.0f}") + '</div>',
             unsafe_allow_html=True
         )
