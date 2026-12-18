@@ -7,7 +7,7 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1800"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
@@ -68,12 +68,10 @@ def fmt_value(x, kind: str) -> str:
 
 def fmt_context(x, status: str, kind: str, key: str = "") -> str:
     """Valore di un indice di contesto (objects.CONTEXT_RATIOS) con il suo stato: i casi non significativi sono
-    scritti in parole ("n.s. (EBIT ≤ 0)", "No financial charges", "Net cash"), mai come numero. PFN / EBIT con PFN
-    negativa (piu' liquidita' che debiti bancari) e' "Net cash", non un multiplo negativo."""
-    if status == "ok" and key == "nfp_su_ebit" and not _missing(x) and x < 0:
-        status = "net_cash"
-    if status != "ok":
-        return CONTEXT_STATUS_TEXT.get(status, NA)
+    scritti in parole ("n.s. (EBIT ≤ 0)", "No financial charges"), mai come numero. PFN / EBIT con PFN negativa
+    (piu' liquidita' che debiti bancari, stato "net_cash") e' mostrato come multiplo negativo (es. -1.86x)."""
+    if status not in ("ok", "net_cash") or _missing(x):
+        return CONTEXT_STATUS_TEXT.get(status, NA) if status not in ("ok", "net_cash") else NA
     return fmt_pct(x, 1) if kind == "pct" else fmt_value(x, kind)
 
 

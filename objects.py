@@ -15,7 +15,7 @@
 # (pd_cal) -> 7 classi del modello, 1-5, 6a, 6b. Ogni valore e' l'estremo superiore della classe (PD < soglia).
 # Nella dashboard 6a e 6b CONFLUISCONO nella classe 6: le classi mostrate sono 6 e i tagli della dashboard sono i
 # primi 5 (LFI_CLASS_CUTS). Il numero di classi mostrate e' len(LFI_CLASS_CUTS) + 1.
-MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1800"          # versione del mock-up: deve coincidere con app.py
 
 LFI_CLASS_CUTS_MODEL = [0.005418700438648956, 0.015403749052786988, 0.028615732127552924, 0.05183087153966093,
                         0.0865149966552906, 0.1404307639020278]
@@ -224,7 +224,8 @@ CONTEXT_RATIOS = {
     "nfp_su_ebit": dict(label="Net financial position / EBIT", family="Debt sustainability", fmt="multiple",
                         trend_good="down",
                         formula="(Bank debt beyond 12 months + Bank debt within 12 months − Liquidity) / EBIT"
-                                "  ·  only if EBIT > 0  ·  EBIT = operating result before financial items"),
+                                "  ·  only if EBIT > 0  ·  negative = net cash (liquidity above bank debt)"
+                                "  ·  EBIT = operating result before financial items"),
     "net_cash_su_ricavi": dict(label="Net cash / Revenue", family="Leverage", fmt="pct_signed", trend_good="up",
                                formula="(Liquidity − Bank debt beyond 12 months − Bank debt within 12 months) / Revenue"
                                        "  ·  positive = net cash, negative = net debt"),
@@ -271,7 +272,7 @@ INDICATOR_COMPONENTS = {
 COMPONENT_HIDDEN = ["quick_ratio_aumento_estremo", "d_ebitda_su_attivo_2y", "eta_azienda"]
 
 # Stato di ciascun valore nel json di ogni azienda (financial_statements.context_ratios.<chiave>.status)
-CONTEXT_STATUS_TEXT = {"ebit_not_positive": "n.s. (EBIT ≤ 0)", "net_cash": "Net cash",
+CONTEXT_STATUS_TEXT = {"ebit_not_positive": "n.s. (EBIT ≤ 0)", "net_cash": "Net cash",   # "net_cash" ora e' un numero: testo solo di riserva
                        "no_financial_charges": "No financial charges",
                        "not_available": "n/a"}
 
