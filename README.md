@@ -14,11 +14,22 @@ Per l'AI Analyst servono `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE
 | `lfi_engine.py` | **Unico modulo che legge l'output del modello** (i json delle aziende) e lo traduce nel formato interno della dashboard; classi di rischio |
 | `functions.py` | Formattazione dei numeri, grafici, PDF |
 | `funzione_ai_azure_eng.py` | Prompt di sistema, blocco dati del caso, analisi iniziale e chat |
+| `i18n.py` | **Lingua della dashboard** (inglese di default / italiano): testi dell'interfaccia, traduzione di etichette e valori, formato dei numeri. Le versioni italiane delle definizioni del modello (indicatori, segmenti, indici di contesto) sono in `objects.py` (campi `*_it`, `VALUES_IT`) |
 | `style.py` | Tema (invariato) + stili dei componenti LFI in fondo |
 | `repository_lfi/LFI-01.json` … `LFI-10.json`, `MOTUM.json` | **Input e output del modello, un file per azienda, voci in italiano** (schema sotto). Sono gli unici file di dati della dashboard |
 | `tools/build_cases.py` | Genera i 10 json LFI-xx dal df_out e dall'anagrafica: `python tools/build_cases.py <df_out.parquet> repository_lfi <anagrafica_json_completa_v3.parquet>` (MOTUM.json e' un output del motore, non generato qui) |
 
 Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dice quale.
+
+## Lingua (inglese / italiano)
+
+Selettore "Language / Lingua" in alto a destra; default inglese. La lingua vale per tutta la pagina, i grafici
+(separatori dei numeri), il PDF e l'AI Analyst: in italiano il prompt di sistema, il blocco dati del caso e la
+richiesta iniziale sono in italiano e l'AI risponde in italiano. Numeri in italiano: 1.234,5 (inglese 1,234.5).
+La conversazione con l'AI e' conservata per azienda e per lingua: cambiando lingua parte quella nell'altra lingua,
+tornando indietro si ritrova quella di prima. Il log `logs/ai_analyst.jsonl` registra la lingua di ogni chiamata.
+I json delle aziende non cambiano: le etichette scritte in inglese (settori, nomi degli indicatori, ...) sono tradotte
+dalla dashboard con `objects.VALUES_IT`.
 
 ## Input e output del modello: un json per azienda (schema `lfi-output/4`, voci in italiano)
 
@@ -98,8 +109,7 @@ equity_ratio, current_ratio, nfp_su_ebit, net_cash_su_ricavi, interest_coverage,
 e sono calcolati dalle voci (PFN = debiti bancari oltre + entro 12 mesi − liquidita', ciascuna con fillna(0)). Nessun grafico, nessun box di rischio 1-5, nessun radar. La mediana del segmento sull'ultimo bilancio
 resta nei json (`mediana_segmento`) e nel blocco dati dell'AI Analyst;
 per interest_coverage calcolata solo sulle pratiche con oneri finanziari > 0 (con oneri = 0 ratios.py mette il tetto
-1e4). Casi non significativi: nfp_su_ebit con EBIT <= 0 -> "n.s. (EBIT ≤ 0)", con PFN negativa ed EBIT > 0 -> "Net cash"
-(il valore resta nel json, stato `net_cash`); net_cash_su_ricavi con ricavi mancanti o <= 0 -> "n/a" (e' definito anche
+1e4). Casi non significativi: nfp_su_ebit con EBIT <= 0 -> "n.s. (EBIT ≤ 0)", con PFN negativa ed EBIT > 0 -> multiplo negativo (es. -1.86x = cassa netta; stato `net_cash` nel json); net_cash_su_ricavi con ricavi mancanti o <= 0 -> "n/a" (e' definito anche
 con EBIT <= 0; con segno esplicito: + cassa netta, − debito netto); interest_coverage con oneri
 finanziari nulli o mancanti -> "No financial charges"; valore mancante -> "n/a". La card "Bank Debt" e' la somma dei
 debiti verso banche entro e oltre 12 mesi (somma calcolata dal motore).

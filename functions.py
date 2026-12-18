@@ -7,23 +7,28 @@
 #  costruire il testo passato all'AI Analyst: un numero ha la stessa forma
 #  nella pagina e nel prompt.
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1800"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1900"          # versione del mock-up: deve coincidere con app.py
 
 import math
 
 import plotly.graph_objects as go
 
+from i18n import MONTHS, RADAR_SHORT, band_label, is_it, lang, loc, num, t, tv
 from lfi_engine import class_color, indicator_class
-from objects import AREAS, BAND_LABELS, CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, INDICATOR_BREAKDOWN, INDICATOR_COMPONENTS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
+from objects import CONTEXT_RATIOS, CONTEXT_STATUS_TEXT, INDICATOR_BREAKDOWN, INDICATOR_COMPONENTS, DISPLAY_INDICATORS, FINANCIAL_ITEMS, INDICATORS
 from style import chart_colors
 
-NA = "n/a"
+NA = "n/a"                     # valore mancante in inglese; na() lo da' nella lingua corrente
+
+
+def na() -> str:
+    return "n.d." if is_it() else NA
 RISK_UP, RISK_DOWN, NEUTRAL = "#E5544A", "#1FBE86", "#7c8aa6"
 DRIVER_NEUTRAL = 0.02          # |driver| sotto questa soglia = effetto trascurabile
 
 
 # ---------------------------------------------------------------------------
-# FORMATTAZIONE (separatore migliaia = virgola, decimali = punto)
+# FORMATTAZIONE (inglese: 1,234.5 | italiano: 1.234,5)
 # ---------------------------------------------------------------------------
 def _missing(x) -> bool:
     return x is None or (isinstance(x, float) and math.isnan(x))
@@ -32,21 +37,21 @@ def _missing(x) -> bool:
 def fmt_eur(x) -> str:
     """Importo in euro senza decimali: €1,234,000 / -€313,000."""
     if _missing(x):
-        return NA
-    return f"{'-' if x < 0 else ''}€{abs(x):,.0f}"
+        return na()
+    return num(f"{'-' if x < 0 else ''}€{abs(x):,.0f}")
 
 
 def fmt_pct(x, nd: int = 2, signed: bool = False) -> str:
     """Quota espressa come percentuale: 0.0149 -> 1.49%."""
     if _missing(x):
-        return NA
-    return f"{x * 100:{'+' if signed else ''},.{nd}f}%"
+        return na()
+    return num(f"{x * 100:{'+' if signed else ''},.{nd}f}%")
 
 
 def fmt_ratio(x, nd: int = 3, signed: bool = False) -> str:
     if _missing(x):
-        return NA
-    return f"{x:{'+' if signed else ''},.{nd}f}"
+        return na()
+    return num(f"{x:{'+' if signed else ''},.{nd}f}")
 
 
 def fmt_value(x, kind: str) -> str:
@@ -60,9 +65,9 @@ def fmt_value(x, kind: str) -> str:
     if kind == "ratio_signed":
         return fmt_ratio(x, 3, signed=True)
     if kind == "years":
-        return NA if _missing(x) else f"{x:.1f} years"
+        return na() if _missing(x) else num(f"{x:.1f}") + " " + t("years_unit")
     if kind == "multiple":
-        return NA if _missing(x) else f"{x:,.2f}x"
+        return na() if _missing(x) else num(f"{x:,.2f}x")
     return fmt_ratio(x, 3)
 
 
@@ -71,18 +76,15 @@ def fmt_context(x, status: str, kind: str, key: str = "") -> str:
     scritti in parole ("n.s. (EBIT ≤ 0)", "No financial charges"), mai come numero. PFN / EBIT con PFN negativa
     (piu' liquidita' che debiti bancari, stato "net_cash") e' mostrato come multiplo negativo (es. -1.86x)."""
     if status not in ("ok", "net_cash") or _missing(x):
-        return CONTEXT_STATUS_TEXT.get(status, NA) if status not in ("ok", "net_cash") else NA
+        return tv(CONTEXT_STATUS_TEXT.get(status, NA)) if status not in ("ok", "net_cash") else na()
     return fmt_pct(x, 1) if kind == "pct" else fmt_value(x, kind)
 
 
 def fmt_driver(d) -> str:
     """Driver in punti di log-odds con il moltiplicatore sugli odds: +0.61 (odds ×1.84)."""
     if _missing(d):
-        return NA
-    return f"{d:+.2f} (odds ×{math.exp(d):.2f})"
-
-
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        return na()
+    return num(f"{d:+.2f} (odds ×{math.exp(d):.2f})")
 
 
 def fmt_customer(v, kind: str) -> str:
@@ -90,13 +92,13 @@ def fmt_customer(v, kind: str) -> str:
     if v is None or v == "":
         return "—"
     if kind == "eur":
-        return f"€ {v:,.0f}"
+        return num(f"€ {v:,.0f}")
     if kind == "int":
-        return f"{int(v):,}"
+        return num(f"{int(v):,}")
     if kind == "date":
-        y, m, d = (int(x) for x in str(v).split("-"))
-        return f"{d:02d} {MONTHS[m - 1]} {y}"
-    return str(v)
+        y, m, d = (int(x) for x in str(v)[:10].split("-"))
+        return f"{d:02d} {MONTHS[lang()][m - 1]} {y}"
+    return tv(str(v))
 
 
 def driver_effect(d) -> str:
@@ -108,6 +110,8 @@ def driver_effect(d) -> str:
 
 def ordinal(n: float) -> str:
     n = int(round(n))
+    if is_it():
+        return f"{n}°"
     suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suf}"
 
@@ -117,14 +121,14 @@ def ordinal(n: float) -> str:
 # ---------------------------------------------------------------------------
 def class_badge(cls: dict) -> str:
     """Badge della classe: stesso aspetto del template originale (functions.badge), con il colore della classe."""
-    col, lab = cls["color"], BAND_LABELS[cls["band"]]
+    col, lab = cls["color"], band_label(cls["band"])
     return (
         f"<span style='display:inline-flex;align-items:center;gap:.5rem;"
         f"background:{col};color:#fff;padding:.5rem .85rem;border-radius:11px;"
         f"font-family:\"Space Grotesk\",sans-serif;font-weight:700;font-size:.82rem;"
         f"letter-spacing:.01em;box-shadow:0 12px 24px -14px rgba(0,0,0,.45);'>"
         f"<span style='width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.85);'></span>"
-        f"Class {cls['final']}"
+        f"{t('class')} {cls['final']}"
         f"<span style='font-family:\"JetBrains Mono\",monospace;font-size:.6rem;"
         f"letter-spacing:.12em;opacity:.85;'>{lab}</span>"
         f"</span>"
@@ -132,20 +136,25 @@ def class_badge(cls: dict) -> str:
 
 
 def score_trend_comment(classes) -> str:
-    """Commento al trend dello score integrato (stesso testo del template)."""
-    if classes[-1] < classes[0]:
-        return "The overall risk profile shows a progressive improvement over the three-year period."
-    if classes[-1] > classes[0]:
-        return "The overall risk profile shows a deterioration over the period analysed."
-    return "The overall risk profile appears broadly stable over the three-year period."
+    """Commento al trend dello score integrato (stesso testo del template). Classi None (nessuna richiesta su quel
+    bilancio): il confronto e' tra il primo e l'ultimo anno disponibili; con un solo anno, nessun trend."""
+    known = [c for c in classes if c is not None]
+    if len(known) < 2:
+        return t("score_partial")
+    first, last = known[0], known[-1]
+    if last < first:
+        return t("score_improve")
+    if last > first:
+        return t("score_worse")
+    return t("score_stable")
 
 
 def subindex_description(sub_pd: float, reference_pd: float, reading: str) -> str:
     """Testo sotto l'indicatore: livello di rischio del sottoindice rispetto alla media del segmento + lettura."""
     r = sub_pd / reference_pd
-    level = ("well below" if r < 0.5 else "below" if r < 0.85 else "in line with" if r <= 1.15
-             else "above" if r <= 1.75 else "well above")
-    return f"On this indicator alone, default risk is {level} the average of its segment. {reading}"
+    level = t("lvl_well_below" if r < 0.5 else "lvl_below" if r < 0.85 else "lvl_in_line" if r <= 1.15
+              else "lvl_above" if r <= 1.75 else "lvl_well_above")
+    return t("subindex_text", level=level, reading=reading)
 
 
 def trend_comment(values, label: str, trend_good) -> str:
@@ -153,16 +162,15 @@ def trend_comment(values, label: str, trend_good) -> str:
     iniziale). trend_good = "up" / "down" se il verso e' favorevole per il modello, None se non e' univoco."""
     v0, v2 = values[0], values[-1]
     if _missing(v0) or _missing(v2):
-        return f"{label}: the three-year trend is not available for all fiscal years."
+        return t("trend_na", label=label)
     delta = v2 - v0
     if abs(delta) <= max(abs(v0) * 0.05, 1e-6):
-        return f"{label} is broadly stable over the three-year period."
+        return t("trend_stable", label=label)
     state = "up" if delta > 0 else "down"
-    moved = "has increased" if state == "up" else "has decreased"
+    moved = t("trend_up" if state == "up" else "trend_down", label=label)
     if trend_good is None:
-        return f"{label} {moved} over the three-year period."
-    signal = "a favourable" if state == trend_good else "an unfavourable"
-    return f"{label} {moved} over the three-year period: {signal} signal on this indicator."
+        return moved + "."
+    return moved + t("trend_good" if state == trend_good else "trend_bad")
 
 
 def class_scale(cls: dict) -> str:
@@ -174,7 +182,7 @@ def class_scale(cls: dict) -> str:
         cells.append(f"<div class='{css}' style='--cc:{class_color(c, n)};'>{c}</div>")
     return (
         "<div class='lfi-scale'>" + "".join(cells) + "</div>"
-        "<div class='lfi-scale-legend'><span>lowest risk</span><span>highest risk</span></div>"
+        f"<div class='lfi-scale-legend'><span>{t('lowest_risk')}</span><span>{t('highest_risk')}</span></div>"
     )
 
 
@@ -188,15 +196,16 @@ def indicator_summary_table(case: dict) -> str:
         c = indicator_class(ind["sub_pct"])
         pct = ind["sub_pct"]
         rows.append(
-            f"<tr><td>{ind['name']}<div class='ind'>{ind['family_name']} · value {fmt_value(ind['value'], m['fmt'])}"
+            f"<tr><td>{tv(ind['name'])}<div class='ind'>{tv(ind['family_name'])} · {t('value')} "
+            f"{fmt_value(ind['value'], m['fmt'])}"
             f"</div></td>"
             f"<td class='num'>{fmt_pct(ind['sub_pd'])}</td><td class='num dim'>{fmt_pct(ind['sub_pd_cluster_mean'])}</td>"
             f"<td class='bar'><div class='track'>{cuts}<div class='mark' style='left:{pct:.0f}%;"
             f"background:{c['color']};'></div></div><span>{pct:.0f}</span></td>"
             f"<td class='num'><span class='lfi-pill' style='background:{c['color']};'>{c['final']}</span></td></tr>")
-    return ("<table class='lfi-table lfi-subtable'><thead><tr><th>Indicator · family</th><th>Sub-index PD</th>"
-            "<th>Segment avg</th><th>Risk percentile</th><th>Class</th></tr></thead><tbody>" + "".join(rows)
-            + "</tbody></table>")
+    return (f"<table class='lfi-table lfi-subtable'><thead><tr><th>{t('th_indicator_family')}</th>"
+            f"<th>{t('th_subindex')}</th><th>{t('th_segment_avg')}</th><th>{t('th_risk_pct')}</th>"
+            f"<th>{t('th_class')}</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
 
 
 def indicator_breakdown(case: dict, key: str, j: int = -1):
@@ -226,7 +235,7 @@ def indicator_breakdown(case: dict, key: str, j: int = -1):
 
 def breakdown_text(parts) -> str:
     """'Banks 11.9% · Suppliers n/a · Other 30.6%'."""
-    return " · ".join(f"{lab} {fmt_pct(q, 1)}" for lab, q in parts)
+    return " · ".join(f"{tv(lab)} {fmt_pct(q, 1)}" for lab, q in parts)
 
 
 def indicator_components(case: dict, key: str) -> str:
@@ -246,12 +255,14 @@ def indicator_components(case: dict, key: str) -> str:
         else:
             n, d = name.split("/")
             serie = [None if _missing(a) or _missing(b) or b == 0 else a / b for a, b in zip(fin[n], fin[d])]
+        sep = "; " if is_it() else ", "            # in italiano la virgola e' il separatore decimale
         if len(lags) == 1:
-            txt = f"{label} {f[kind](serie[lags[0]])}"
+            txt = f"{tv(label)} {f[kind](serie[lags[0]])}"
         else:
-            txt = f"{label} " + ", ".join(f"{years[j]} {f[kind](serie[j])}" for j in lags)
+            txt = f"{tv(label)} " + sep.join(f"{years[j]} {f[kind](serie[j])}" for j in lags)
         if i == 0 and indicator_breakdown(case, key):
-            txt += f" (of which, on total assets: {breakdown_text(indicator_breakdown(case, key)).replace(' · ', ', ')})"
+            txt += (f" ({t('of_which_assets')}: "
+                    f"{breakdown_text(indicator_breakdown(case, key)).replace(' · ', sep)})")
         out.append(txt)
     return " · ".join(out)
 
@@ -269,9 +280,10 @@ def context_ratio_table(case: dict, neg_color: str) -> str:
         for v, s in zip(cr["values"], cr["status"]):
             style = f" style='color:{neg_color};font-weight:600;'" if key == "equity_ratio" and s == "ok" and v < 0 else ""
             cells.append(f"<td class='num'{style}>{fmt_context(v, s, m['fmt'], key)}</td>")
-        label = (f"{m['label']}<div style='font-size:.72rem;opacity:.65;line-height:1.3;'>{m['formula']}</div>")
+        label = (f"{loc(m, 'label')}<div style='font-size:.72rem;opacity:.65;line-height:1.3;'>"
+                 f"{loc(m, 'formula')}</div>")
         rows.append(f"<tr><td>{label}</td>{''.join(cells)}</tr>")
-    return (f"<table class='lfi-table'><thead><tr><th>Ratio</th>{head}</tr></thead>"
+    return (f"<table class='lfi-table'><thead><tr><th>{t('ratio')}</th>{head}</tr></thead>"
             f"<tbody>{''.join(rows)}</tbody></table>")
 
 
@@ -281,13 +293,13 @@ def financial_table(case: dict) -> str:
     head = "".join(f"<th>{y}</th>" for y in years)
     rows = []
     for group, items in FINANCIAL_ITEMS:
-        rows.append(f"<tr class='grp'><td colspan='{len(years) + 1}'>{group}</td></tr>")
+        rows.append(f"<tr class='grp'><td colspan='{len(years) + 1}'>{tv(group)}</td></tr>")
         for key, label in items:
             sub = " class='sub'" if label.startswith("  ") else ""
             cells = "".join(
                 f"<td class='num{' neg' if (not _missing(v) and v < 0) else ''}'>{fmt_eur(v)}</td>" for v in fin[key])
-            rows.append(f"<tr{sub}><td>{label.strip()}</td>{cells}</tr>")
-    return (f"<table class='lfi-table'><thead><tr><th>EUR</th>{head}</tr></thead>"
+            rows.append(f"<tr{sub}><td>{tv(label.strip())}</td>{cells}</tr>")
+    return (f"<table class='lfi-table'><thead><tr><th>{t('eur')}</th>{head}</tr></thead>"
             f"<tbody>{''.join(rows)}</tbody></table>")
 
 
@@ -300,22 +312,25 @@ def _base_layout(cc: dict, height: int) -> dict:
         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, system-ui, sans-serif", color=cc["tick"]),
         hoverlabel=dict(bgcolor=cc["line"], font=dict(color=cc["hover"], family="JetBrains Mono")),
+        separators=",." if is_it() else ".,",          # decimali, migliaia nella lingua della pagina
     )
 
 
-def sparkline(values, years, kind: str = "ratio", reference=None, reference_label: str = "Segment median",
+def sparkline(values, years, kind: str = "ratio", reference=None, reference_label: str | None = None,
               y_range=None):
     """Andamento su tre esercizi. kind = formato dei valori ("ratio" | "pct" | "eur" | "class").
     reference = valore del segmento di riferimento, disegnato come linea tratteggiata; y_range = [min, max]."""
     cc = chart_colors()
     tickformat = {"pct": ".1%", "eur": ",.0f", "class": "d", "multiple": ".2f"}.get(kind, ".3f")
-    hover = {"pct": "%{y:.1%}", "eur": "€%{y:,.0f}", "class": "Class %{y}", "multiple": "%{y:.2f}x"}.get(kind, "%{y:.3f}")
+    hover = {"pct": "%{y:.1%}", "eur": "€%{y:,.0f}", "class": t("class") + " %{y}",
+             "multiple": "%{y:.2f}x"}.get(kind, "%{y:.3f}")
+    reference_label = reference_label or t("segment_median")
     fig = go.Figure()
     fig.add_trace(go.Scatter(
         x=years, y=values, mode="lines+markers", connectgaps=False,
         line=dict(color=cc["line"], width=2.5, shape="spline", smoothing=0.6),
         marker=dict(size=8, color=cc["marker"], line=dict(color=cc["hover"], width=2)),
-        hovertemplate="Year %{x}<br>" + hover + "<extra></extra>"
+        hovertemplate=t("year") + " %{x}<br>" + hover + "<extra></extra>"
     ))
     layout = _base_layout(cc, 200)
     layout.update(
@@ -346,21 +361,18 @@ def class_radar(case: dict, dark: bool = True):
     classes = [indicator_class(case["indicators"][k]["sub_pct"]) for k in DISPLAY_INDICATORS]
     n = classes[0]["n"]
     closed = lambda x: x + [x[0]]
-    short = {"liquidita_su_attivo": "Cash buffer", "quick_ratio_aumento_estremo": "Quick ratio<br>jump",
-             "tfr_su_attivo": "TFR /<br>assets", "asset_turnover": "Asset<br>turnover",
-             "d_asset_turnover_2y": "Asset turnover<br>change 2Y", "vol_ricavi_3y": "Revenue<br>volatility",
-             "imposte_su_utile_ante": "Tax<br>rate", "clca": "Short-term<br>debt", "cagr_attivo_1y": "Asset<br>growth",
-             "d_ebitda_su_attivo_2y": "EBITDA/assets<br>change 2Y"}          # etichette brevi: il radar sta in mezza pagina
-    labels = closed([short.get(k, INDICATORS[k]["label"]) for k in DISPLAY_INDICATORS])
+    short = RADAR_SHORT[lang()]                    # etichette brevi: il radar sta in mezza pagina (i18n.py)
+    labels = closed([short.get(k, loc(INDICATORS[k], "label")) for k in DISPLAY_INDICATORS])
     values = closed([c["final"] for c in classes])
     fig = go.Figure()
     fig.add_trace(go.Scatterpolar(r=values, theta=labels, fill="toself", fillcolor=cc["radar_fill"],
-                                  line=dict(color=cc["radar_line"], width=2.5), name="Risk Profile", showlegend=False))
+                                  line=dict(color=cc["radar_line"], width=2.5), name=t("risk_profile"), showlegend=False))
     fig.add_trace(go.Scatterpolar(r=values, theta=labels, mode="markers", showlegend=False,
                                   marker=dict(size=14, color=closed([c["color"] for c in classes]),
                                               line=dict(color=cc["hover"] if dark else "white", width=2))))
     fig.update_layout(
         font=dict(family="Inter, system-ui, sans-serif", color=cc["tick"]),
+        separators=",." if is_it() else ".,",
         polar=dict(bgcolor="rgba(255,255,255,0)",
                    radialaxis=dict(visible=True, range=[0, n], tickvals=list(range(1, n + 1)),   # da 0: anche la classe 1 ha superficie
                                    tickfont=dict(size=11, color=cc["tick"]), gridcolor=cc["grid"], linecolor=cc["grid"]),
@@ -401,35 +413,38 @@ def genera_pdf_lfi(output_path: str, logo_path: str, case: dict, cls: dict) -> N
         return t
 
     lfi = case["lfi"]
+    _x = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")   # testo dentro Paragraph
     story = [RLImage(logo_path, width=6 * cm, height=3 * cm), Spacer(1, 14),
              Paragraph("Leasys Financial Index", styles["Titolo"]),
-             Paragraph(f"<b>{case['case_id']}</b> · {case['sector']} · {case['size_class']} · latest statement "
-                       f"{case['years'][-1]} · scored {case['scoring_month']}", styles["Testo"]),
-             Paragraph("LFI result", styles["Sezione"])]
-    res = [["Risk class", f"{cls['final']} of {cls['n']} ({BAND_LABELS[cls['band']]})"],
-           ["Probability of default (12 months)", fmt_pct(lfi["pd"])],
-           ["90% credible band", f"{fmt_pct(lfi['pd_low'])} – {fmt_pct(lfi['pd_high'])}"],
-           ["Segment average PD", fmt_pct(lfi["cluster_pd_mean"])]]
+             Paragraph(t("pdf_head", case=_x(case["case_id"]), sector=_x(tv(case["sector"])),
+                         size=_x(tv(case["size_class"])), year=case["years"][-1], month=case["scoring_month"]),
+                       styles["Testo"]),
+             Paragraph(t("pdf_result"), styles["Sezione"])]
+    res = [[t("pdf_risk_class"), t("pdf_class_of", c=cls["final"], n=cls["n"], band=band_label(cls["band"]))],
+           [t("pdf_pd"), fmt_pct(lfi["pd"])],
+           [t("band_90"), f"{fmt_pct(lfi['pd_low'])} – {fmt_pct(lfi['pd_high'])}"],
+           [t("pdf_seg_pd"), fmt_pct(lfi["cluster_pd_mean"])]]
     if cls["overridden"]:
-        res.append(["Override", f"Negative equity: class {cls['model']} from the PD moved to class {cls['final']}"])
+        res.append(["Override", t("pdf_override", model=cls["model"], final=cls["final"])])
     story.append(_table(res, [7 * cm, 9 * cm], header=False))
 
-    story.append(Paragraph("Indicator results", styles["Sezione"]))
-    rows = [["Family", "Indicator", "Value", "Sub-index PD", "Segment avg", "Class"]]
+    story.append(Paragraph(t("pdf_indicators"), styles["Sezione"]))
+    cell = ParagraphStyle(name="Cella", fontName="Helvetica", fontSize=8.5, leading=10)   # nomi lunghi: a capo
+    head = ParagraphStyle(name="Intest", fontName="Helvetica-Bold", fontSize=8.5, leading=10)
+    rows = [[Paragraph(_x(h), head) for h in t("pdf_cols")]]             # intestazioni a capo: colonne strette
     for k in DISPLAY_INDICATORS:
         meta, ind = INDICATORS[k], case["indicators"][k]
-        rows.append([meta["family_label"], meta["label"], fmt_value(ind["value"], meta["fmt"]),
+        rows.append([Paragraph(_x(loc(meta, "family_label")), cell), Paragraph(_x(loc(meta, "label")), cell),
+                     fmt_value(ind["value"], meta["fmt"]),
                      fmt_pct(ind["sub_pd"]), fmt_pct(ind["sub_pd_cluster_mean"]), str(indicator_class(ind["sub_pct"])["final"])])
     story.append(_table(rows, [3.4 * cm, 5 * cm, 2.3 * cm, 2.2 * cm, 1.3 * cm, 1.8 * cm]))
 
-    story.append(Paragraph("Financial statements (EUR)", styles["Sezione"]))
+    story.append(Paragraph(t("pdf_statements"), styles["Sezione"]))
     rows = [[""] + [str(y) for y in case["years"]]]
     for _, items in FINANCIAL_ITEMS:
         for key, label in items:
-            rows.append([label.strip()] + [fmt_eur(v) for v in case["financials_eur"][key]])
+            rows.append([tv(label.strip())] + [fmt_eur(v) for v in case["financials_eur"][key]])
     story.append(_table(rows, [7 * cm, 3 * cm, 3 * cm, 3 * cm]))
     story.append(Spacer(1, 10))
-    story.append(Paragraph("The LFI is a statistical estimate based on financial statements and company age only. "
-                           "It does not replace the analyst's judgement nor constitute a formal credit decision.",
-                           styles["Testo"]))
+    story.append(Paragraph(t("pdf_disclaimer"), styles["Testo"]))
     doc.build(story)

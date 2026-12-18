@@ -19,13 +19,14 @@
 #  Internamente sono indicizzati per chiave, che richiama i metadati in
 #  objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1800"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1900"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
 from math import ceil
 from pathlib import Path
 
+from i18n import tv
 from objects import (BAND_COLORS, IND_CLASS_CUTS_PCT, LFI_CLASS_COLORS, LFI_CLASS_CUTS, LFI_CLASS_CUTS_MODEL,
                      OVERRIDE_NEGATIVE_EQUITY)
 
@@ -173,7 +174,7 @@ def load_customer(case: dict) -> dict:
 
 def case_label(case: dict) -> str:
     """Etichetta del caso nel menu: non contiene ne' la PD ne' la classe."""
-    return f"{case.get('name', case['case_id'])}  ·  {case['sector']}"
+    return f"{case.get('name', case['case_id'])}  ·  {tv(case['sector'])}"
 
 
 def lfi_class(pd_value: float, negative_equity: bool) -> dict:
