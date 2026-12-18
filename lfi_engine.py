@@ -19,14 +19,15 @@
 #  Internamente sono indicizzati per chiave, che richiama i metadati in
 #  objects.INDICATORS.
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1630"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
 
 import json
 from bisect import bisect_right
 from math import ceil
 from pathlib import Path
 
-from objects import BAND_COLORS, IND_CLASS_CUTS_PCT, LFI_CLASS_COLORS, LFI_CLASS_CUTS, OVERRIDE_NEGATIVE_EQUITY
+from objects import (BAND_COLORS, IND_CLASS_CUTS_PCT, LFI_CLASS_COLORS, LFI_CLASS_CUTS, LFI_CLASS_CUTS_MODEL,
+                     OVERRIDE_NEGATIVE_EQUITY)
 
 REPO = Path(__file__).resolve().parent / "repository_lfi"
 
@@ -63,12 +64,37 @@ def _read_outputs() -> list:
             doc = json.load(f)
         if isinstance(doc, dict) and doc.get("metadati", {}).get("schema_version") == SCHEMA_VERSION:
             docs.append(doc)
+    for d in docs:      # tagli del json = tagli della dashboard (objects.LFI_CLASS_CUTS_MODEL)
+        cuts = d.get("modello", {}).get("tagli_classi_lfi_pd")
+        if cuts is not None and [round(x, 12) for x in cuts] != [round(x, 12) for x in LFI_CLASS_CUTS_MODEL]:
+            raise ValueError(f"{d['metadati']['id_pratica']}: the LFI class cuts in the json differ from the dashboard "
+                             f"scale (objects.LFI_CLASS_CUTS_MODEL)")
     if not docs:
         raise FileNotFoundError(f"no company file with schema {SCHEMA_VERSION!r} in {REPO.name}/")
     ids = [d["metadati"]["id_pratica"] for d in docs]
     if len(set(ids)) != len(ids):
         raise ValueError(f"id_pratica repeated in {REPO.name}/: {sorted({i for i in ids if ids.count(i) > 1})}")
     return sorted(docs, key=lambda d: d["metadati"]["id_pratica"])
+
+
+def _class(v):
+    """Classe del json ("1" ... "5", "6a", "6b"; anche numero) -> classe della dashboard (1-6): 6a e 6b, e una
+    eventuale classe 7, confluiscono nella 6. None resta None."""
+    if v is None:
+        return None
+    t = str(v).strip().lower()
+    return min(int(t[0]) if t[:1] == "6" else int(t), len(LFI_CLASS_CUTS) + 1)
+
+
+def _ateco(c: dict):
+    """Codice ATECO mostrato: il primo disponibile tra ateco_cerved, ateco, ateco_p, ateco_i, ateco_bo (stesso ordine
+    di p0c), con i punti (293209 -> 29.32.09, 7711 -> 77.11, 412 -> 41.2). Nessun codice: None."""
+    for k in ("ateco_cerved", "ateco", "ateco_p", "ateco_i", "ateco_bo"):
+        v = c.get(k)
+        if v not in (None, ""):
+            d = str(v).strip()
+            return ".".join(d[i:i + 2] for i in range(0, len(d), 2))
+    return None
 
 
 def _scoring_month(data_richiesta: str) -> str:
@@ -108,11 +134,11 @@ def _to_internal(c: dict) -> dict:
         if ind.get("storico"):
             indicator_history[k] = dict(values=ind["storico"]["valori"])
     h, seg, port, cl = res["storico"], res["segmento"], res["portafoglio"], res["classe"]
-    ateco4 = c["ateco_cerved"]
+    ateco = _ateco(c)
     return dict(
         case_id=c["metadati"]["id_pratica"], note=pr.get("nota", ""), scoring_month=_scoring_month(c["data_richiesta"]),
-        customer_type=pr["tipo_cliente"], name=ana["ragione_sociale"], sector=ana["macro_settore"],
-        ateco_2dgt=ateco4[:2], size_class=ana["classe_dimensionale"], cluster=ana["segmento"]["chiave"],
+        customer_type=pr.get("tipo_cliente") or "n/a", name=ana["ragione_sociale"], sector=ana["macro_settore"],
+        ateco_2dgt=ateco[:2] if ateco else "n/a", size_class=ana["classe_dimensionale"], cluster=ana["segmento"]["chiave"],
         years=[int(b["data_bilancio"][-4:]) for b in c["bilanci"]], financials_eur=_financials_eur(c["bilanci"]),
         ratio_history={k: rb[k] for k in ("quick_ratio", "ebitda_su_attivo")},
         context_ratios={k: dict(values=v["valori"], status=v["stato"], segment_median=v["mediana_segmento"])
@@ -121,12 +147,12 @@ def _to_internal(c: dict) -> dict:
                  cluster_pd_mean=seg["pd_media"], cluster_pd_median=seg["pd_mediana"],
                  pd_pct_cluster=seg["percentile_pd"], pd_pct_portfolio=port["percentile_pd"],
                  n_missing_core=res["indicatori_mancanti"], negative_equity=res["patrimonio_netto_negativo"],
-                 lfi_class=dict(from_pd=cl["da_pd"], final=cl["finale"], n_classes=cl["n_classi"],
+                 lfi_class=dict(from_pd=_class(cl["da_pd"]), final=_class(cl["finale"]), n_classes=len(LFI_CLASS_CUTS) + 1,
                                 override="negative_equity" if cl["override"] else None)),
         lfi_history=dict(years=h["anni"], pd=h["pd"], negative_equity=h["patrimonio_netto_negativo"]),
         indicators=indicators, indicator_history=indicator_history,
         customer=dict(company={"name": ana["ragione_sociale"], "tax_code": c["codice_fiscale"],
-                               "id_bp": str(c["id_bp"]), "ateco": f"{ateco4[:2]}.{ateco4[2:]}",
+                               "id_bp": None if c["id_bp"] is None else str(c["id_bp"]), "ateco": ateco,
                                "cluster": ana["segmento"]["etichetta"]},
                       relationship={_RAPPORTO[k]: v for k, v in c["rapporto_leasys"].items()},
                       fleet={_FLOTTA[k]: v for k, v in c["flotta"].items()}),

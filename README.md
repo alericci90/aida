@@ -15,8 +15,8 @@ Per l'AI Analyst servono `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE
 | `functions.py` | Formattazione dei numeri, grafici, PDF |
 | `funzione_ai_azure_eng.py` | Prompt di sistema, blocco dati del caso, analisi iniziale e chat |
 | `style.py` | Tema (invariato) + stili dei componenti LFI in fondo |
-| `repository_lfi/LFI-01.json` … `LFI-10.json` | **Input e output del modello, un file per azienda, voci in italiano** (schema sotto). Sono gli unici file di dati della dashboard |
-| `tools/build_cases.py` | Genera i 10 json dal df_out: `python tools/build_cases.py <df_out.parquet> repository_lfi` |
+| `repository_lfi/LFI-01.json` … `LFI-10.json`, `MOTUM.json` | **Input e output del modello, un file per azienda, voci in italiano** (schema sotto). Sono gli unici file di dati della dashboard |
+| `tools/build_cases.py` | Genera i 10 json LFI-xx dal df_out e dall'anagrafica: `python tools/build_cases.py <df_out.parquet> repository_lfi <anagrafica_json_completa_v3.parquet>` (MOTUM.json e' un output del motore, non generato qui) |
 
 Tutti i moduli hanno `MOCKUP_BUILD`: se un file non e' aggiornato, la pagina dice quale.
 
@@ -30,7 +30,7 @@ cartella con `metadati.schema_version = lfi-output/4`, in ordine di `id_pratica`
 ```
 {
   "id_bp": 4203335, "codice_fiscale": "...",
-  "data_richiesta": "10-APR-25 11.55.23.829931 AM",
+  "data_richiesta": "17-FEB-25 05.56.52.186000 PM",
   "data_inizio_attivita", "data_atto_costitutivo", "data_iscrizione_cciaa", "data_inizio_stato_attivita",   // AAAA-MM-GG
   "ateco_cerved", "ateco", "ateco_bo", "ateco_i", "ateco_p",
   "bilanci": [                                   // un elemento per esercizio, in MIGLIAIA di euro, dal piu' vecchio
@@ -45,15 +45,15 @@ cartella con `metadati.schema_version = lfi-output/4`, in ordine di `id_pratica`
      "deposito_cauzionale", "rifiuti_precedenti", "garanzie", "piani_di_rientro"},     // importi in euro
   "flotta": {"contratti_attivi", "veicoli_in_pipeline", "impegno_mensile", "canone_mensile_attuale",
      "canone_mensile_nuovo", "sinistri", "servizi", "riacquisto"},
-  "modello": {"nome", "versione", "tagli_classi_lfi_pd": [5 tagli sulla PD -> 6 classi],
+  "modello": {"nome", "versione", "tagli_classi_lfi_pd": [6 tagli sulla PD -> 7 classi del modello: 1-5, 6a, 6b],
               "tagli_classi_indicatori_percentile": [20, 50, 75, 90], "override"},
   "risultato_lfi": {
     "pd", "banda_pd_90": {"min", "max"},
-    "classe": {"da_pd", "finale", "n_classi", "override": null | "patrimonio_netto_negativo"},
+    "classe": {"da_pd": "1".."5" | "6a" | "6b", "finale", "n_classi": 7, "override": null | "patrimonio_netto_negativo"},
     "patrimonio_netto_negativo", "indicatori_mancanti",
     "segmento": {"n_pratiche", "pd_media", "pd_mediana", "percentile_pd"},
     "portafoglio": {"n_pratiche", "pd_media", "tasso_default_osservato", "percentile_pd"},
-    "storico": {"anni", "pd", "classe", "patrimonio_netto_negativo"}},
+    "storico": {"anni", "pd", "classe", "patrimonio_netto_negativo"}},   // null = nessuna pratica su quel bilancio
   "rapporti_di_bilancio": {
     "quick_ratio": [t-2, t-1, t], "ebitda_su_attivo": [t-2, t-1, t],
     "indici_contesto": {                           // NON nel modello LFI
@@ -74,18 +74,20 @@ cartella con `metadati.schema_version = lfi-output/4`, in ordine di `id_pratica`
 }
 ```
 
+- **Classi**: il modello ha 7 classi (6 tagli in `objects.LFI_CLASS_CUTS_MODEL`); nella dashboard 6a e 6b confluiscono nella classe 6, con le etichette attuali. Patrimonio netto negativo -> classe massima (6b, mostrata come 6). I tagli di ogni json devono coincidere con quelli di `objects.py`, altrimenti la pagina segnala l'errore.
+- **Campi null**: ammessi ovunque nel blocco cliente (`id_bp`, `tipo_cliente`, `rapporto_leasys`, `flotta`) e per ATECO (si usa il primo disponibile tra `ateco_cerved`, `ateco`, `ateco_p`, `ateco_i`, `ateco_bo`).
 - **Voci in italiano, valori invariati**: le chiavi sono in italiano; le etichette mostrate in pagina (nomi degli indicatori, settori, stati) restano quelle inglesi della dashboard.
 - **Voci calcolate dal motore**: nel json non ci sono EBITDA (= `mol` + `saldo_ricavi_oneri_diversi`, saldo mancante = 0) e debiti verso banche totali (= oltre + entro 12 mesi): li ricalcola `lfi_engine.py` dalle voci di bilancio.
-- **ATECO**: la dashboard mostra il codice a 4 cifre di `ateco_cerved` (es. 29.32); la divisione a 2 cifre e' derivata.
 - **Indicatori numerati**: `indicatore_1` … `indicatore_10` sono i 10 indicatori mostrati, nell'ordine della pagina; `indicatore_11` e' l'eta' dell'azienda (nel modello, non mostrata). `chiave` e' il nome della variabile del modello e richiama i metadati in `objects.INDICATORS`.
 - **Unita'**: PD, quote e percentuali come frazioni (0.0215 = 2.15%); percentili 0-100; `bilanci` in migliaia di euro, importi di `rapporto_leasys` e `flotta` in euro.
 - **`sottoindice`**: PD della sola famiglia dell'indicatore; `percentile_rischio` = quota del portafoglio con sottoindice piu' basso; `classe` 1-5 dai tagli `tagli_classi_indicatori_percentile`.
 
-## Dati reali e dati simulati
-- **Dal parquet del modello (reali)**: voci di bilancio, 11 indicatori, PD calibrata e banda, sottoindici di famiglia, confronti con il segmento e con il portafoglio, settore, dimensione, eta' dell'azienda, id_bp e codice ATECO.
-- **Simulati da `tools/build_cases.py` (realistici, non reali; seed fisso)**: nome e partita IVA (codice ufficio 999, inesistente); `data_richiesta` e le quattro date societarie (coerenti con l'eta' dell'azienda); `ateco_bo` (prime 3 cifre) e `ateco_i` (vuoto); rapporti con Leasys e flotta, coerenti con la classe LFI, il tipo di cliente e l'eta' dell'azienda. I json non contengono marcatori di simulazione: e' scritto come l'output reale di produzione.
-- **Trend a 3 anni dello score integrato**: PD del modello sulle pratiche precedenti della stessa azienda: reale per 28 punti su 30, 2 simulati.
-- **Grafici a 3 anni degli indicatori**: mostrano l'indicatore stesso. Sui 10 casi 191 valori su 200 sono reali (2 ricalcolati dalle voci di bilancio), 9 simulati.
+## Dati: tutti reali
+- **LFI-01 … LFI-10**: pratiche reali del df_out del Run O (14/12/2026), scelte per `id_inquiry` (lista `CASES` in `tools/build_cases.py`). Bilanci, indicatori, PD, banda, sottoindici e confronti dal df_out; ragione sociale, codice fiscale, `id_bp`, `data_richiesta`, date societarie e codici ATECO dall'anagrafica Cerved (`anagrafica_json_completa_v3.parquet`, stessa `id_inquiry`).
+- **Non disponibili nelle fonti, quindi null**: `rapporto_leasys` e `flotta` (in pagina "—", per l'AI Analyst "not available").
+- **Trend a 3 anni dello score integrato**: PD del modello sulle pratiche precedenti della stessa azienda su quel bilancio; se non c'e' una pratica, null (punto vuoto nel grafico).
+- **Grafici a 3 anni degli indicatori**: valori del df_out, delle pratiche precedenti o ricalcolati dalle voci di bilancio; altrimenti null. Nessun valore simulato.
+- **MOTUM.json**: output del motore di produzione, inserito cosi' com'e'.
 
 ## Indici di contesto (non nel modello LFI)
 

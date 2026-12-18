@@ -18,7 +18,7 @@
 #      registrata in logs/ai_analyst.jsonl.
 #   7. Chiavi di session_state con prefisso "lfi_ai_".
 # ============================================================================
-MOCKUP_BUILD = "2026-12-18.1630"          # versione del mock-up: deve coincidere con app.py
+MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
 
 import hashlib
 import html
@@ -93,7 +93,7 @@ def build_case_block(case: dict, cls: dict, proposal: dict | None = None, custom
     L = []
     L.append("COUNTERPARTY")
     L.append(f"Company: {case.get('name', case['case_id'])} (case {case['case_id']}"
-             + (f"; tax code {customer['tax_code']}; id_bp {customer['id_bp']}" if customer else "") + ")")
+             + (f"; tax code {customer['tax_code']}; id_bp {customer.get('id_bp') or NA}" if customer else "") + ")")
     L.append(f"Sector: {case['sector']} (ATECO division {case['ateco_2dgt']})")
     L.append(f"Size: {case['size_class']}")
     L.append(f"Model segment: {CLUSTER_LABELS.get(case['cluster'], case['cluster'])}")
@@ -103,12 +103,13 @@ def build_case_block(case: dict, cls: dict, proposal: dict | None = None, custom
     L.append(f"Application scored in: {case['scoring_month']} "
              f"(latest statement {months} months old at that date)")
     if customer:
-        groups = {}
+        groups, filled = {}, {}
         for group, key, label, kind in CUSTOMER_FIELDS:
             if key not in ("name", "tax_code", "id_bp"):
                 groups.setdefault(group, []).append(f"{label}: {fmt_customer(customer.get(key), kind)}")
-        for group, items in groups.items():
-            L.append(f"{group}: " + "; ".join(items))
+                filled[group] = filled.get(group, False) or customer.get(key) not in (None, "")
+        for group, items in groups.items():      # gruppo tutto null (es. nessun rapporto con Leasys): una riga sola
+            L.append(f"{group}: " + ("; ".join(items) if filled[group] else "not available"))
     else:
         L.append("Relationship and fleet with Leasys: not available")
     L.append("")
@@ -130,7 +131,8 @@ def build_case_block(case: dict, cls: dict, proposal: dict | None = None, custom
     hist = case.get("lfi_history")
     if hist:
         L.append("LFI on the three statements (PD, class): " + "; ".join(
-            f"{y} {fmt_pct(pd_)} class {lfi_class(pd_, ne)['final']}"
+            (f"{y} {fmt_pct(pd_)} class {lfi_class(pd_, ne)['final']}" if pd_ is not None
+             else f"{y} not scored (no application on that statement)")
             for y, pd_, ne in zip(hist["years"], hist["pd"], hist["negative_equity"])))
 
     L.append("")

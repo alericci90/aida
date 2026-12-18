@@ -11,13 +11,16 @@
 # ---------------------------------------------------------------------------
 # SCALA DELLE CLASSI DI RISCHIO
 # ---------------------------------------------------------------------------
-# Tagli ufficiali forniti dall'utente il 18/11/2026: 5 soglie sulla PD calibrata (pd_cal) -> 6 classi.
-# Ogni valore e' l'estremo superiore della classe (PD < soglia); l'ultima classe non ha tetto.
-# Il numero di classi e' len(LFI_CLASS_CUTS) + 1: cambiando la lista tutto il resto si adegua.
-MOCKUP_BUILD = "2026-12-18.1630"          # versione del mock-up: deve coincidere con app.py
+# Tagli ufficiali del modello (forniti dall'utente il 18/12/2026, Run O del 14/12/2026): 6 soglie sulla PD calibrata
+# (pd_cal) -> 7 classi del modello, 1-5, 6a, 6b. Ogni valore e' l'estremo superiore della classe (PD < soglia).
+# Nella dashboard 6a e 6b CONFLUISCONO nella classe 6: le classi mostrate sono 6 e i tagli della dashboard sono i
+# primi 5 (LFI_CLASS_CUTS). Il numero di classi mostrate e' len(LFI_CLASS_CUTS) + 1.
+MOCKUP_BUILD = "2026-12-18.1730"          # versione del mock-up: deve coincidere con app.py
 
-LFI_CLASS_CUTS = [0.006187781657340546, 0.015126294306543511, 0.03135440708411206, 0.051596325904445246,
-                  0.08868207243027773]
+LFI_CLASS_CUTS_MODEL = [0.005418700438648956, 0.015403749052786988, 0.028615732127552924, 0.05183087153966093,
+                        0.0865149966552906, 0.1404307639020278]
+LFI_CLASS_LABELS_MODEL = {1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6a", 7: "6b"}   # classe del modello -> etichetta
+LFI_CLASS_CUTS = LFI_CLASS_CUTS_MODEL[:5]                                     # 6a + 6b = classe 6
 LFI_CLASSES_PROVISIONAL = False     # True mostra in pagina l'avviso "scala provvisoria"
 
 # Override: patrimonio netto negativo -> classe peggiore, qualunque sia la PD.

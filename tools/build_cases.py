@@ -1,18 +1,20 @@
-"""Estrae i casi d'esempio per il mock-up AIDA dal df_out del Run O solocore.
-Uso: python build_cases.py <df_out.parquet> <cartella_output>
+"""Estrae i casi d'esempio per il mock-up AIDA dal df_out del Run O solocore e dall'anagrafica Cerved.
+Uso: python tools/build_cases.py <df_out.parquet> <cartella_output> <anagrafica_json_completa_v3.parquet>
 Scrive un json per azienda (<case_id>.json, schema lfi-output/4, voci in italiano), autosufficiente: input (bilanci, dati cliente) e
 output del modello (PD, classe, indicatori) di quella pratica, con i riferimenti di segmento e di portafoglio che
 servono a leggerla. Struttura documentata in README.md.
-Nessun dato identificativo viene esportato (ne' codice fiscale, ne' id proposta)."""
+Tutti i dati sono VERI: bilanci, indicatori e output del modello dal df_out; ragione sociale, codice fiscale, id_bp,
+data della richiesta, date societarie e codici ATECO dall'anagrafica (stessa id_inquiry). Cio' che le due fonti non
+contengono (rapporto con Leasys, flotta) e' null; nessun valore e' simulato."""
 import json, sys
 from bisect import bisect_right
 from pathlib import Path
 import numpy as np, pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from objects import CLUSTER_LABELS, CONTEXT_RATIOS, CONTEXT_RATIOS_COMPUTED, LFI_CLASS_CUTS          # scala ufficiale delle classi (stessa della dashboard)
+from objects import CLUSTER_LABELS, CONTEXT_RATIOS, CONTEXT_RATIOS_COMPUTED, LFI_CLASS_CUTS, LFI_CLASS_CUTS_MODEL, LFI_CLASS_LABELS_MODEL          # scala ufficiale delle classi (stessa della dashboard)
 
-SRC, OUT = sys.argv[1], sys.argv[2]
+SRC, OUT, ANAG = sys.argv[1], sys.argv[2], sys.argv[3]
 CORE = ["quick_ratio_aumento_estremo_lastbil", "eta_azienda", "asset_turnover_lastbil", "tfr_su_attivo_lastbil",
         "liquidita_su_attivo_lastbil", "imposte_su_utile_ante_lastbil", "d_asset_turnover_2y_lastbil",
         "vol_ricavi_3y_lastbil", "clca_lastbil", "cagr_attivo_1y_lastbil", "d_ebitda_su_attivo_2y_lastbil"]
@@ -44,7 +46,7 @@ FAMILY = {"quick_ratio_aumento_estremo_lastbil": "dyn_liquidity", "liquidita_su_
 RATIO_HIST = ["asset_turnover", "liquidita_su_attivo", "tfr_su_attivo", "clca", "imposte_su_utile_ante", "quick_ratio",
               "ebitda_su_attivo", "equity_ratio"]
 LAGS = ["lastbil-2", "lastbil-1", "lastbil"]
-meta = ["fiscalCodeOrPIva", "id_bp", "atecoCerved_6dgt", "nuovo_sent_at_annomese", "atecoCerved_2dgt", "cl_atecoCerved_2dgt", "cl_dime", "cluster", "Tipo_Cliente",
+meta = ["fiscalCodeOrPIva", "id_bp", "id_inquiry", "databil_lastbil", "databil_lastbil-1", "databil_lastbil-2", "atecoCerved_6dgt", "nuovo_sent_at_annomese", "atecoCerved_2dgt", "cl_atecoCerved_2dgt", "cl_dime", "cluster", "Tipo_Cliente",
         "xb", "pd_hat", "pd_cal", "pd_cal_q_lo", "pd_cal_q_hi", "classe_rischio_oss", "gamma_core",
         "intercetta_cluster", "logit_core", "n_mancanti_core", "annobil_lastbil", "annobil_lastbil-1",
         "annobil_lastbil-2", "calib_pd_cal_tutte", "cluster_n"]
@@ -99,23 +101,19 @@ _ctx["nfp_su_ebit_lastbil"], _ctx["net_cash_su_ricavi_lastbil"] = _pfn_series(df
 _ctx.loc[~(df[f"{ITEMS['financial_expenses']}_lastbil"] > 0), "interest_coverage_lastbil"] = np.nan
 ctx_med = _ctx.groupby(df["cluster"]).median()
 
-rev = [f"{ITEMS['revenue']}_{l}" for l in LAGS]
-base = ((df["annobil_lastbil"] >= 2023) & (df["annobil_lastbil"] - df["annobil_lastbil-1"] == 1)
-        & (df["annobil_lastbil-1"] - df["annobil_lastbil-2"] == 1) & (df[rev] > 0).all(axis=1)
-        & df[[f"{ITEMS[k]}_lastbil" for k in ITEMS]].notna().all(axis=1))
-pn_neg = df[f"{ITEMS['equity']}_lastbil"] < 0
-complete = df["n_mancanti_core"] == 0
-tax_missing = df["imposte_su_utile_ante_lastbil"].isna() & (df["n_mancanti_core"] == 1)
-df["classe_lfi"] = df["pd_cal"].map(lambda p: bisect_right(LFI_CLASS_CUTS, p) + 1)   # classe dalla PD, senza override
-PLAN = [  # (cluster, classe LFI dalla PD, filtro extra, nota): le 6 classi sono tutte rappresentate
-    ("industria_higher", 1, complete & ~pn_neg, ""), ("finance", 1, complete & ~pn_neg, ""),
-    ("commercio_higher", 2, complete & ~pn_neg, ""), ("industria_lower", 2, complete & pn_neg, "negative_equity"),
-    ("costruzioni", 3, complete & ~pn_neg, ""), ("socioculturali", 3, complete & ~pn_neg, ""),
-    ("commercio_lower", 4, complete & ~pn_neg, ""), ("commercio_lower", 5, tax_missing & ~pn_neg, "missing_tax_rate"),
-    ("rac", 5, complete & ~pn_neg, ""), ("costruzioni", 6, complete & ~pn_neg, "")]
+# I 10 casi della demo: pratiche reali, indicate per id_inquiry (stessa chiave dell'anagrafica). Coprono le 6 classi
+# e 8 segmenti; LFI-04 ha patrimonio netto negativo (override). LFI-05: la pratica di ottobre 2025 non e' piu' nel
+# df_out del 14/12/2026 (ordinamento dei bilanci corretto), si usa la piu' recente della stessa azienda (giugno 2025).
+CASES = ["6282374", "4634491", "6497944", "6986119", "7037798", "6815404", "6517500", "5762568", "7797329", "7019837"]
+_iq = df["id_inquiry"].astype(str).str.replace(r"\.0$", "", regex=True)
+picked = []
+for iq in CASES:
+    hit = df.index[_iq == iq]
+    assert len(hit) == 1, f"id_inquiry {iq}: {len(hit)} righe nel df_out"
+    picked.append((hit[0], ""))
 # STORICO REALE DELL'LFI. Nel campione molte aziende hanno pratiche su bilanci di anni diversi: la PD calibrata del
 # modello sui bilanci precedenti e' quella delle loro pratiche precedenti (stesso codice fiscale, ultimo bilancio =
-# quell'anno; se piu' pratiche sullo stesso bilancio, la piu' recente). Si simula solo l'anno che manca.
+# quell'anno; se piu' pratiche sullo stesso bilancio, la piu' recente). Se non c'e', il valore e' null.
 H = (df.sort_values("nuovo_sent_at_annomese").groupby(["fiscalCodeOrPIva", "annobil_lastbil"])
      .agg(pd_cal=("pd_cal", "last"), pn=(f"{ITEMS['equity']}_lastbil", "last"), **{c: (c, "last") for c in CORE}))
 H_PD, H_PN = H["pd_cal"].to_dict(), H["pn"].to_dict()
@@ -130,7 +128,7 @@ def indicator_history(r, case_rng) -> dict:
        model      = colonna del parquet (t; t-1 e t-2 per gli indici di livello)
        earlier    = pratica precedente della stessa azienda su quel bilancio (valore calcolato dal modello)
        computed   = ricalcolato dalle voci dei bilanci disponibili (quick ratio, attivo)
-       simulated  = simulato: valore di t piu' un'oscillazione proporzionale alla dispersione del portafoglio"""
+       None       = nessuna fonte: valore null (nessuna simulazione)"""
     cf, yrs = r["fiscalCodeOrPIva"], [int(r["annobil_lastbil-2"]), int(r["annobil_lastbil-1"])]
     qr = [r["quick_ratio_lastbil-2"], r["quick_ratio_lastbil-1"]]
     at = [r[f"{ITEMS['total_assets']}_lastbil-2"], r[f"{ITEMS['total_assets']}_lastbil-1"]]
@@ -150,11 +148,6 @@ def indicator_history(r, case_rng) -> dict:
                 v, s = max(qr[1] - qr[0], 0.0), "computed"
             elif c == "cagr_attivo_1y_lastbil" and j == 1 and at[0] and at[0] > 0 and pd.notna(at[1]):
                 v, s = at[1] / at[0] - 1, "computed"
-            elif pd.notna(r[c]):
-                v = r[c] + case_rng.normal(0, 0.35 * IQR[c])
-                if c in ("quick_ratio_aumento_estremo_lastbil", "vol_ricavi_3y_lastbil"):
-                    v = max(v, 0.0)
-                s = "simulated"
             vals.append(f(v)); src.append(s)
         out[k] = dict(values=vals + [f(r[c])], source=src + ["model"])
     return out
@@ -168,27 +161,6 @@ def real_history(r) -> list:
         out.append((H_PD[key], H_PN[key]) if key in H_PD else None)
     return out
 
-
-def history_classes(r) -> list:
-    h = real_history(r)
-    return [bisect_right(LFI_CLASS_CUTS, x[0]) + 1 if x else None for x in h] + [int(r["classe_lfi"])]
-
-
-picked, n_new = [], 0
-for cl, k, extra, note in PLAN:
-    q = df[base & extra & (df["cluster"] == cl) & (df["classe_lfi"] == k)]
-    assert len(q), (cl, k)
-    if n_new >= 2 and (q["Tipo_Cliente"] == "ATTIVO").any():      # mock-up: al piu' 2 clienti nuovi (esposizione a zero)
-        q = q[q["Tipo_Cliente"] == "ATTIVO"]
-    target = q["pd_cal"].median()
-    # priorita': 1) piu' anni di storico reale, 2) classi non tutte uguali sui tre anni, 3) PD vicina alla mediana
-    hc = q.apply(history_classes, axis=1)
-    rank_ = pd.DataFrame({"n_real": hc.map(lambda v: sum(x is not None for x in v[:2])),
-                          "varied": hc.map(lambda v: len({x for x in v if x is not None}) > 1),
-                          "dist": q["pd_cal"].sub(target).abs()}, index=q.index)
-    best = rank_.sort_values(["n_real", "varied", "dist"], ascending=[False, False, True]).index[0]
-    picked.append((best, note))
-    n_new += int(df.loc[best, "Tipo_Cliente"] != "ATTIVO")
 
 SECTOR = {"1": "Agriculture, Industry & Manufacturing", "2": "Construction & Real Estate",
           "3": "Trade, Tourism & Consumer Services", "4": "ICT, Finance, Insurance & Professional Services",
@@ -234,10 +206,10 @@ for n, (i, note) in enumerate(picked, 1):
         size_class="Revenue above EUR 5M" if r["cl_dime"] == "sopra 5 mln" else "Revenue below EUR 5M",
         cluster=r["cluster"], customer_type={"NUOVO": "New customer", "ATTIVO": "Active customer",
                                             "RITORNO": "Returning customer"}[r["Tipo_Cliente"]],
-        years=years, financials_eur=fin, raw_k=raw, ateco_4=str(r["atecoCerved_6dgt"]).replace(".0", "").zfill(6)[:4],
+        years=years, financials_eur=fin, raw_k=raw, closing=[r[f"databil_{l}"] for l in LAGS],
         context_ratios=ctx,
         ratio_history={k: [f(r[f"{k}_{l}"]) for l in LAGS] for k in RATIO_HIST},
-        indicator_history=indicator_history(r, np.random.default_rng(7000 + n)),
+        indicator_history=indicator_history(r, None),
         lfi=dict(xb=f(r["xb"]), pd_model=f(r["pd_hat"]), pd=f(r["pd_cal"]), pd_low=f(r["pd_cal_q_lo"]),
                  pd_high=f(r["pd_cal_q_hi"]), model_decile=int(r["classe_rischio_oss"]),
                  cluster_pd_mean=f(r["calib_pd_cal_tutte"]), xb_cluster_mean=f(r["xb_cluster_mean"]),
@@ -256,126 +228,29 @@ for n, (i, note) in enumerate(picked, 1):
     assert abs(sum(v["driver"] for v in c["indicators"].values()) - (c["lfi"]["xb"] - c["lfi"]["xb_cluster_mean"])) < 1e-4
 
 # ---------------------------------------------------------------------------------------------------------------
-# DATI SIMULATI (mock-up): cio' che il parquet non contiene. Realistici, non reali; riproducibili (seed fisso).
-#   1. anagrafica ed esposizione verso Leasys (payline/<case_id>.json, formato del template)
-#   2. PD dell'LFI sui due bilanci precedenti (serve il motore di scoring: qui e' ricostruita dall'andamento di
-#      liquidita', redditivita', debito a breve e patrimonio netto degli stessi bilanci)
+# ANAGRAFICA (dati veri, stessa id_inquiry) e storico dell'LFI (solo PD reali delle pratiche precedenti)
 # ---------------------------------------------------------------------------------------------------------------
-NAMES = {"industria_higher": ["Officine Valdorba S.p.A."], "finance": ["Servizi Integrati Arquenta S.r.l."],
-         "commercio_higher": ["Montelisio Express S.p.A."], "industria_lower": ["Chimica Ferrandia S.r.l."],
-         "costruzioni": ["Edilizia Rovanto S.r.l.", "Costruzioni Pradalto S.p.A."],
-         "socioculturali": ["Centro Benessere Tivenna S.r.l."],
-         "commercio_lower": ["Commerciale Brusata S.r.l.", "Emporio Orcellia S.r.l."],
-         "rac": ["Autoservizi Castrivo S.r.l."]}
-PAST_DUE_SHARE = {1: (0.0, 0.0), 2: (0.0, 0.0), 3: (0.0, 0.01), 4: (0.02, 0.05), 5: (0.06, 0.12), 6: (0.15, 0.30)}
-PAST_DUE_BAND = {1: "No past due", 2: "No past due", 3: "1-30 days", 4: "1-30 days", 5: "31-60 days", 6: "61-90 days"}
-
-
-def add_months(ym: str, k: int, day: int = 1) -> str:
-    """'AAAA-MM' + k mesi -> 'AAAA-MM-GG'."""
-    y, m = (int(x) for x in ym.split("-"))
-    t_ = y * 12 + (m - 1) + k
-    return f"{t_ // 12}-{t_ % 12 + 1:02d}-{day:02d}"
-
-
-used = {}
+_an = pd.read_parquet(ANAG, columns=["record_type", "id_inquiry", "id_bp", "sent_at", "fiscalCodeOrPIva", "companyName",
+                                     "startActivityDate", "cocInscriptionDate", "activityStatusStartDate",
+                                     "memorandumAssociationDate", "ateco", "atecoCerved", "atecoI", "atecoP", "bo_ateco"])
+_an["id_inquiry"] = _an["id_inquiry"].astype(str).str.replace(r"\.0$", "", regex=True)
+_an = _an[_an["id_inquiry"].isin(CASES)].drop_duplicates()
+_s = lambda v: None if pd.isna(v) or str(v).strip() == "" else str(v).strip()
 for n, c in enumerate(cases, 1):
-    rng = np.random.default_rng(2026 + n)
-    k = used.get(c["cluster"], 0); used[c["cluster"]] = k + 1
-    name = NAMES[c["cluster"]][k]
-    # partita IVA finta (codice ufficio 999, inesistente); id_bp e codice ATECO sono quelli reali del parquet
-    tax = f"{int(rng.integers(1000000, 9999999)):07d}999{int(rng.integers(0, 10))}"
-    row_ = df.loc[picked[n - 1][0]]
-    id_bp = str(int(row_["id_bp"])) if pd.notna(row_["id_bp"]) else None          # id_bp REALE (dal parquet)
-    a6 = str(row_["atecoCerved_6dgt"]).replace(".0", "").zfill(6)
-    ateco = f"{a6[:2]}.{a6[2:4]}.{a6[4:]}"                                         # ATECO REALE (Cerved, 6 cifre)
-    cl = 6 if c["lfi"]["negative_equity"] else bisect_right(LFI_CLASS_CUTS, c["lfi"]["pd"]) + 1   # classe finale
-    rev = c["financials_eur"]["revenue"][-1]
-    sm = c["scoring_month"]
-    kind = c["customer_type"]
-    day = lambda: int(rng.integers(1, 28))
-    age_m = int((c["indicators"]["eta_azienda"]["value"] or 30) * 12)          # mesi di attivita' dell'azienda
-    back = lambda lo_, hi_: int(rng.integers(min(lo_, max(age_m - 2, 1)), max(min(hi_, age_m - 1), 2)))   # cliente da: dopo l'avvio
-    # --- nuova richiesta in valutazione (ogni caso e' una pratica) ---
-    n_contr = 0 if kind != "Active customer" else int(np.clip(round(rev / 450_000 * rng.uniform(0.7, 1.4)), 1, 60))
-    req = int(np.clip(round((n_contr or rev / 900_000) * rng.uniform(0.15, 0.45)), 1, 25))
-    fee_new = round(req * rng.uniform(520, 760), -1)
-    under_review = round(req * rng.uniform(28_000, 38_000), -3)
-    # --- rapporto e flotta ---
-    if kind == "Active customer":
-        since = add_months(sm, -back(24, 144), day())
-        outstanding = round(n_contr * rng.uniform(16_000, 27_000), 0)
-        granted = round(outstanding * rng.uniform(1.15, 1.6), -4)
-        status = ("Active" if cl <= 4 else "Active · under monitoring" if cl == 5 else "Suspended")
-        expiry = add_months(sm, int(rng.integers(2, 14)), day())
-        monthly_cur = round(n_contr * rng.uniform(480, 720), -1)
-        pipeline = int(rng.integers(0, max(2, round(n_contr * 0.15)) + 1)) if cl <= 4 else 0
-    elif kind == "Returning customer":
-        since = add_months(sm, -back(60, 140), day())
-        outstanding, monthly_cur, pipeline = 0.0, 0.0, 0
-        granted = round(under_review * rng.uniform(0.6, 1.2), -4)
-        status = "Expired"
-        expiry = add_months(sm, -int(rng.integers(14, 40)), day())
-    else:                                                       # nuovo cliente
-        since, expiry, status = None, None, "Not yet granted (first application)"
-        outstanding, granted, monthly_cur, pipeline = 0.0, 0.0, 0.0, 0
-    lo, hi = PAST_DUE_SHARE[cl]
-    fees_pd = round(outstanding * rng.uniform(lo, hi), 0)
-    fees_pd = fees_pd if fees_pd >= 250 else 0.0
-    extra_pd = round(fees_pd * rng.uniform(0.04, 0.12), 0) if fees_pd else 0.0
-    band = PAST_DUE_BAND[cl] if fees_pd else "No past due"
-    tax_loss = round(rng.uniform(2_000, 15_000), -2) if (n_contr and cl == 6) else 0.0
-    deposit = round(monthly_cur * rng.uniform(1, 3), -2) if (n_contr and cl >= 4) else 0.0
-    rej_year = int(sm[:4]) - int(rng.integers(1, 3))
-    rejections = (f"Yes · 1 application rejected ({rej_year})" if cl >= 5 or (kind != "Active customer" and cl >= 3)
-                  else "No")
-    guarantees = ("Personal guarantee of the managing director (application of " + str(rej_year) + ")"
-                  if cl >= 4 and kind != "New customer" else "None")
-    if band in ("31-60 days", "61-90 days"):
-        inst = int(rng.integers(4, 10))
-        repay = f"Active · {inst} monthly instalments of € {round(fees_pd / inst, -1):,.0f} remaining"
-    else:
-        repay = "None"
-    claims_n = int(rng.poisson(n_contr * 0.12)) if n_contr else 0
-    total_loss = int(claims_n >= 3 and rng.random() < 0.5)
-    claims = ("None" if not claims_n else f"{claims_n} claim{'s' if claims_n > 1 else ''} in the last 24 months"
-              + (f" · {total_loss} total loss" if total_loss else ""))
-    ft = int(round(n_contr * rng.uniform(0.3, 0.9))) if n_contr else 0
-    maint = int(round(n_contr * rng.uniform(0.2, 0.7))) if n_contr else 0
-    services = ("None" if not (ft or maint) else f"{ft} with fire & theft / road tax · {maint} with maintenance & tyres")
-    bb = int(round(n_contr * rng.uniform(0.1, 0.4))) if (n_contr and rng.random() < 0.6) else 0
-    buyback = f"{bb} vehicle{'s' if bb > 1 else ''} (Stellantis brands)" if bb else "None"
-    pay = {"_simulated": True,
-           "company": {"name": name, "tax_code": tax, "id_bp": id_bp, "ateco": ateco,
-                       "cluster": CLUSTER_LABELS.get(c["cluster"], c["cluster"])},
-           "relationship": {"customer_since": since, "plafond_status": status, "plafond_expiry": expiry,
-                            "outstanding": outstanding, "plafond_granted": granted,
-                            "plafond_under_review": under_review, "past_due_band": band,
-                            "past_due_fees": fees_pd, "past_due_extra_fees": extra_pd, "tax_loss": tax_loss,
-                            "security_deposit": deposit, "previous_rejections": rejections,
-                            "guarantees": guarantees, "repayment_plans": repay},
-           "fleet": {"active_contracts": n_contr, "pipeline_vehicles": pipeline,
-                     "monthly_commitment": (f"€ {monthly_cur:,.0f} current + € {fee_new:,.0f} new request "
-                                            f"({req} vehicle{'s' if req > 1 else ''}) = € {monthly_cur + fee_new:,.0f}"),
-                     "monthly_current": monthly_cur, "monthly_new": fee_new,
-                     "claims": claims, "services": services, "buyback": buyback}}
-    c["customer"] = pay          # stessi dati anche dentro cases.json: per il mock-up basta un solo file di dati
-    c["name"] = name
-    # PD sui bilanci precedenti: REALE (pratica precedente della stessa azienda) se c'e', altrimenti SIMULATA come
-    # PD_t * exp(-delta), delta = peggioramento (+) o miglioramento (-) di liquidita', redditivita', debito a breve e
-    # patrimonio netto da quell'anno
-    rh, hist, src, neg = c["ratio_history"], [], [], []
-    for j, real in enumerate(real_history(df.loc[picked[n - 1][0]])):
-        if real is not None:
-            hist.append(f(real[0])); src.append("model"); neg.append(bool(real[1] < 0))
-            continue
-        d = lambda key: (rh[key][2] or 0.0) - (rh[key][j] if rh[key][j] is not None else (rh[key][2] or 0.0))
-        delta = float(np.clip(-3.0 * d("liquidita_su_attivo") - 2.0 * d("ebitda_su_attivo") + 1.0 * d("clca")
-                              - 1.5 * d("equity_ratio"), -0.7, 0.7))
-        hist.append(f(c["lfi"]["pd"] * np.exp(-delta))); src.append("simulated")
-        neg.append(bool(c["financials_eur"]["equity"][j] < 0))
-    c["lfi_history"] = dict(years=c["years"], pd=hist + [c["lfi"]["pd"]], source=src + ["model"],
-                            negative_equity=neg + [c["lfi"]["negative_equity"]])
+    r = df.loc[picked[n - 1][0]]
+    a_ = _an[_an["id_inquiry"] == CASES[n - 1]]
+    assert len(a_) == 1, f"anagrafica: {len(a_)} record per id_inquiry {CASES[n - 1]}"
+    a_ = a_.iloc[0]
+    assert _s(a_["fiscalCodeOrPIva"]) == str(r["fiscalCodeOrPIva"]), f"codice fiscale diverso per {CASES[n - 1]}"
+    c["anag"] = {k: _s(a_[k]) for k in a_.index}
+    c["name"] = c["anag"]["companyName"]
+    # PD sui bilanci precedenti: solo REALE (pratica precedente della stessa azienda su quel bilancio), altrimenti null
+    hist, neg = [], []
+    for j, real in enumerate(real_history(r)):
+        hist.append(f(real[0]) if real is not None else None)
+        eq = c["financials_eur"]["equity"][j]
+        neg.append(bool(eq is not None and eq < 0))
+    c["lfi_history"] = dict(years=c["years"], pd=hist + [c["lfi"]["pd"]], negative_equity=neg + [c["lfi"]["negative_equity"]])
 
 portfolio = dict(
     n_applications=int(len(df)), source="df_out_v1_runO_solocore.parquet",
@@ -393,15 +268,16 @@ portfolio = dict(
 # in migliaia di euro, una riga per esercizio. Seguono i dati cliente Leasys e l'OUTPUT del modello (risultato_lfi,
 # indicatori). Struttura documentata in README.md. Nessun marcatore di simulazione nel file.
 # ---------------------------------------------------------------------------------------------------------------
-import datetime as dt                                                                              # noqa: E402
 from objects import COMPONENT_HIDDEN, DISPLAY_INDICATORS, INDICATORS as IND_META, IND_CLASS_CUTS_PCT, MODEL_INFO   # noqa: E402
 
 ORDER = DISPLAY_INDICATORS + [k for k in IND_META if k not in DISPLAY_INDICATORS]   # i 10 mostrati, poi l'eta'
 IND_CLASS = lambda p: bisect_right(IND_CLASS_CUTS_PCT, p) + 1
-LFI_CLASS = lambda p: bisect_right(LFI_CLASS_CUTS, p) + 1
+N_MODEL = len(LFI_CLASS_CUTS_MODEL) + 1                                     # 7 classi del modello (6a e 6b)
+LFI_CLASS = lambda p: LFI_CLASS_LABELS_MODEL[bisect_right(LFI_CLASS_CUTS_MODEL, p) + 1]   # "1" ... "5", "6a", "6b"
+TOP = LFI_CLASS_LABELS_MODEL[N_MODEL]                                       # classe massima (override)
 SCHEMA_VERSION = "lfi-output/4"
 MODEL_BLOCK = {"nome": MODEL_INFO["name"], "versione": MODEL_INFO["version"],
-               "tagli_classi_lfi_pd": LFI_CLASS_CUTS, "tagli_classi_indicatori_percentile": IND_CLASS_CUTS_PCT,
+               "tagli_classi_lfi_pd": LFI_CLASS_CUTS_MODEL, "tagli_classi_indicatori_percentile": IND_CLASS_CUTS_PCT,
                "override": "patrimonio netto negativo -> classe massima"}
 # voce del bilancio nel json (migliaia di euro) -> chiave interna (items di Cerved)
 BILANCIO = {"ricavi": "revenue", "mol": "mol", "saldo_ricavi_oneri_diversi": "saldo_diversi",
@@ -421,31 +297,21 @@ RAPPORTO = {"customer_since": "cliente_dal", "plafond_status": "stato_plafond", 
 FLOTTA = {"active_contracts": "contratti_attivi", "pipeline_vehicles": "veicoli_in_pipeline",
           "monthly_commitment": "impegno_mensile", "monthly_current": "canone_mensile_attuale",
           "monthly_new": "canone_mensile_nuovo", "claims": "sinistri", "services": "servizi", "buyback": "riacquisto"}
-MESI = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
-def date_fields(c: dict, rng) -> dict:
-    """data_richiesta (formato Oracle) e date societarie, coerenti con il mese di scoring e con l'eta' dell'azienda."""
-    y, m = (int(x) for x in c["scoring_month"].split("-"))
-    h, mi, s, us = int(rng.integers(8, 19)), int(rng.integers(0, 60)), int(rng.integers(0, 60)), int(rng.integers(0, 10**6))
-    req = dt.datetime(y, m, int(rng.integers(1, 28)), h, mi, s, us)
-    age_days = round((c["indicators"]["eta_azienda"]["value"] or 1.0) * 365.25)
-    costitutivo = req.date() - dt.timedelta(days=age_days)
-    iscrizione = costitutivo + dt.timedelta(days=int(rng.integers(5, 25)))
-    inizio = min(iscrizione + dt.timedelta(days=int(rng.integers(0, 700))), req.date() - dt.timedelta(days=30))
-    h12 = (h % 12) or 12
-    richiesta = f"{req.day:02d}-{MESI[m - 1]}-{y % 100:02d} {h12:02d}.{mi:02d}.{s:02d}.{us:06d} {'AM' if h < 12 else 'PM'}"
-    return {"data_richiesta": richiesta, "data_inizio_attivita": inizio.isoformat(),
-            "data_atto_costitutivo": costitutivo.isoformat(), "data_iscrizione_cciaa": iscrizione.isoformat(),
-            "data_inizio_stato_attivita": inizio.isoformat()}
+def _databil(v, year: int) -> str:
+    """Data di chiusura del bilancio come in Cerved (GG/MM/AAAA); 31/12 dell'anno se manca."""
+    if v is None or (not isinstance(v, str) and pd.isna(v)):
+        return f"31/12/{year}"
+    return pd.to_datetime(v, dayfirst=True).strftime("%d/%m/%Y")
 
 
 def to_output(c: dict, n: int) -> dict:
-    lfi, cust, ih = c["lfi"], c["customer"], c["indicator_history"]
+    lfi, ih = c["lfi"], c["indicator_history"]
     cls_pd = LFI_CLASS(lfi["pd"])
-    final = len(LFI_CLASS_CUTS) + 1 if lfi["negative_equity"] else cls_pd
+    final = TOP if lfi["negative_equity"] else cls_pd
     hist = c["lfi_history"]
-    hist_cls = [len(LFI_CLASS_CUTS) + 1 if ne else LFI_CLASS(p) for p, ne in zip(hist["pd"], hist["negative_equity"])]
+    hist_cls = [None if p is None else TOP if ne else LFI_CLASS(p) for p, ne in zip(hist["pd"], hist["negative_equity"])]
     indicatori = {}
     for i, k in enumerate(ORDER, 1):
         ind, m = c["indicators"][k], IND_META[k]
@@ -458,25 +324,27 @@ def to_output(c: dict, n: int) -> dict:
             "sottoindice": {"pd": ind["sub_pd"], "pd_media_segmento": ind["sub_pd_cluster_mean"],
                             "percentile_rischio": ind["sub_pct"], "classe": IND_CLASS(ind["sub_pct"])},
             "storico": ({"anni": c["years"], "valori": h["values"]} if h else None)}
-    comp = cust["company"]
-    ateco4 = c["ateco_4"]
-    bilanci = [{"data_bilancio": f"31/12/{y}", **{voce: c["raw_k"][k][j] for voce, k in BILANCIO.items()}}
+    an = c["anag"]
+    bilanci = [{"data_bilancio": _databil(c["closing"][j], y), **{voce: c["raw_k"][k][j] for voce, k in BILANCIO.items()}}
                for j, y in enumerate(c["years"])]
     return {
-        "id_bp": int(comp["id_bp"]), "codice_fiscale": comp["tax_code"],
-        **date_fields(c, np.random.default_rng(3000 + n)),
-        "ateco_cerved": ateco4, "ateco": ateco4, "ateco_bo": ateco4[:3], "ateco_i": None, "ateco_p": ateco4,
+        "id_bp": None if an["id_bp"] is None else int(float(an["id_bp"])), "codice_fiscale": an["fiscalCodeOrPIva"],
+        "data_richiesta": an["sent_at"], "data_inizio_attivita": an["startActivityDate"],
+        "data_atto_costitutivo": an["memorandumAssociationDate"], "data_iscrizione_cciaa": an["cocInscriptionDate"],
+        "data_inizio_stato_attivita": an["activityStatusStartDate"],
+        "ateco_cerved": an["atecoCerved"], "ateco": an["ateco"], "ateco_bo": an["bo_ateco"], "ateco_i": an["atecoI"],
+        "ateco_p": an["atecoP"],
         "bilanci": bilanci,
         "pratica": {"tipo_cliente": c["customer_type"], "nota": c["note"]},
-        "anagrafica": {"ragione_sociale": comp["name"], "macro_settore": c["sector"], "classe_dimensionale": c["size_class"],
-                       "segmento": {"chiave": c["cluster"], "etichetta": comp["cluster"]},
+        "anagrafica": {"ragione_sociale": an["companyName"], "macro_settore": c["sector"], "classe_dimensionale": c["size_class"],
+                       "segmento": {"chiave": c["cluster"], "etichetta": CLUSTER_LABELS.get(c["cluster"], c["cluster"])},
                        "eta_azienda_anni": c["indicators"]["eta_azienda"]["value"]},
-        "rapporto_leasys": {RAPPORTO[k]: v for k, v in cust["relationship"].items()},
-        "flotta": {FLOTTA[k]: v for k, v in cust["fleet"].items()},
+        "rapporto_leasys": {k: None for k in RAPPORTO.values()},            # non disponibili nelle fonti: null
+        "flotta": {k: None for k in FLOTTA.values()},
         "modello": MODEL_BLOCK,
         "risultato_lfi": {
             "pd": lfi["pd"], "banda_pd_90": {"min": lfi["pd_low"], "max": lfi["pd_high"]},
-            "classe": {"da_pd": cls_pd, "finale": final, "n_classi": len(LFI_CLASS_CUTS) + 1,
+            "classe": {"da_pd": cls_pd, "finale": final, "n_classi": N_MODEL,
                        "override": "patrimonio_netto_negativo" if final != cls_pd else None},
             "patrimonio_netto_negativo": lfi["negative_equity"], "indicatori_mancanti": lfi["n_missing_core"],
             "segmento": {"n_pratiche": portfolio["clusters"][c["cluster"]]["n"],

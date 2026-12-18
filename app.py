@@ -30,7 +30,7 @@ st.set_page_config(page_title="Financial Index Dashboard", layout="wide")
 # stato aggiornato la pagina dice quale, invece di fermarsi su un ImportError senza spiegazioni.
 # Il server puo' tenere in memoria i moduli della versione precedente anche dopo che i file sono stati sostituiti: se
 # la versione caricata non coincide, il modulo viene ricaricato dal file prima di segnalarlo come non aggiornato.
-MOCKUP_BUILD = "2026-12-18.1630"
+MOCKUP_BUILD = "2026-12-18.1730"
 _MODULES = ("objects", "style", "lfi_engine", "functions", "funzione_ai_azure_eng")      # ordine delle dipendenze
 
 
@@ -168,7 +168,8 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
             testo = fmt_customer(customer.get(key), kind)
             if kind == "text" and len(testo) > 34:          # testi lunghi: carattere piu' piccolo
                 testo = f"<span style='font-size:.98rem;line-height:1.3;display:block;'>{testo}</span>"
-            sub = f"{case['sector']} · {case['size_class']} · {case['customer_type']}" if key == "name" else ""
+            sub = (f"{case['sector']} · {case['size_class']} · "
+                   + (case['customer_type'] if case['customer_type'] != "n/a" else "customer type n/a")) if key == "name" else ""
             with (col1 if i < len(fields) / 2 else col2):
                 st.markdown(kpi_card(label, testo, sub=sub), unsafe_allow_html=True)
 
@@ -231,7 +232,8 @@ if st.session_state.submitted and st.session_state.selected_company in cases:
     nome_intg = "LEASYS FINANCIAL INDEX – Score Integrato"
     with colC:
         hist = case["lfi_history"]
-        classi_storico = [lfi_class(p, ne)["final"] for p, ne in zip(hist["pd"], hist["negative_equity"])]
+        classi_storico = [None if p is None else lfi_class(p, ne)["final"]       # null = nessuna pratica su quel bilancio
+                          for p, ne in zip(hist["pd"], hist["negative_equity"])]
         st.markdown(f"<div class='aida-spark-title'>{nome_intg} · 3Y trend</div>", unsafe_allow_html=True)
         seg_med_class = lfi_class(lfi["cluster_pd_median"], False)["final"]
         st.plotly_chart(sparkline(classi_storico, years, "class", y_range=[0.7, cls["n"] + 0.3], reference=seg_med_class,

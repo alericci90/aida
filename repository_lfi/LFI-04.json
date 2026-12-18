@@ -1,16 +1,16 @@
 {
  "id_bp": 4942573,
- "codice_fiscale": "15471829993",
- "data_richiesta": "27-AUG-25 11.51.17.991258 AM",
- "data_inizio_attivita": "2003-12-29",
- "data_atto_costitutivo": "2003-07-09",
- "data_iscrizione_cciaa": "2003-07-23",
- "data_inizio_stato_attivita": "2003-12-29",
- "ateco_cerved": "2051",
- "ateco": "2051",
- "ateco_bo": "205",
- "ateco_i": null,
- "ateco_p": "2051",
+ "codice_fiscale": "04450921210",
+ "data_richiesta": "26-MAY-25 10.28.10.529000 AM",
+ "data_inizio_attivita": null,
+ "data_atto_costitutivo": "2003-04-08",
+ "data_iscrizione_cciaa": "2003-05-06",
+ "data_inizio_stato_attivita": "2009-12-22",
+ "ateco_cerved": "205102",
+ "ateco": "205102",
+ "ateco_bo": "205102",
+ "ateco_i": "205102",
+ "ateco_p": null,
  "bilanci": [
   {
    "data_bilancio": "31/12/2021",
@@ -87,10 +87,10 @@
  ],
  "pratica": {
   "tipo_cliente": "Returning customer",
-  "nota": "negative_equity"
+  "nota": ""
  },
  "anagrafica": {
-  "ragione_sociale": "Chimica Ferrandia S.r.l.",
+  "ragione_sociale": "FIREMAN S.R.L.",
   "macro_settore": "Agriculture, Industry & Manufacturing",
   "classe_dimensionale": "Revenue below EUR 5M",
   "segmento": {
@@ -100,40 +100,41 @@
   "eta_azienda_anni": 22.134435
  },
  "rapporto_leasys": {
-  "cliente_dal": "2017-10-05",
-  "stato_plafond": "Expired",
-  "scadenza_plafond": "2024-01-07",
-  "esposizione_in_essere": 0.0,
-  "plafond_concesso": 30000.0,
-  "plafond_in_valutazione": 32000.0,
-  "fascia_scaduto": "No past due",
-  "canoni_scaduti": 0.0,
-  "oneri_accessori_scaduti": 0.0,
-  "perdita_fiscale": 0.0,
-  "deposito_cauzionale": 0.0,
-  "rifiuti_precedenti": "Yes · 1 application rejected (2024)",
-  "garanzie": "Personal guarantee of the managing director (application of 2024)",
-  "piani_di_rientro": "None"
+  "cliente_dal": null,
+  "stato_plafond": null,
+  "scadenza_plafond": null,
+  "esposizione_in_essere": null,
+  "plafond_concesso": null,
+  "plafond_in_valutazione": null,
+  "fascia_scaduto": null,
+  "canoni_scaduti": null,
+  "oneri_accessori_scaduti": null,
+  "perdita_fiscale": null,
+  "deposito_cauzionale": null,
+  "rifiuti_precedenti": null,
+  "garanzie": null,
+  "piani_di_rientro": null
  },
  "flotta": {
-  "contratti_attivi": 0,
-  "veicoli_in_pipeline": 0,
-  "impegno_mensile": "€ 0 current + € 720 new request (1 vehicle) = € 720",
-  "canone_mensile_attuale": 0.0,
-  "canone_mensile_nuovo": 720.0,
-  "sinistri": "None",
-  "servizi": "None",
-  "riacquisto": "None"
+  "contratti_attivi": null,
+  "veicoli_in_pipeline": null,
+  "impegno_mensile": null,
+  "canone_mensile_attuale": null,
+  "canone_mensile_nuovo": null,
+  "sinistri": null,
+  "servizi": null,
+  "riacquisto": null
  },
  "modello": {
   "nome": "Leasys Financial Index (LFI)",
   "versione": "Run O · fixed core",
   "tagli_classi_lfi_pd": [
-   0.006187781657340546,
-   0.015126294306543511,
-   0.03135440708411206,
-   0.051596325904445246,
-   0.08868207243027773
+   0.005418700438648956,
+   0.015403749052786988,
+   0.028615732127552924,
+   0.05183087153966093,
+   0.0865149966552906,
+   0.1404307639020278
   ],
   "tagli_classi_indicatori_percentile": [
    20,
@@ -144,30 +145,30 @@
   "override": "patrimonio netto negativo -> classe massima"
  },
  "risultato_lfi": {
-  "pd": 0.015119,
+  "pd": 0.015219,
   "banda_pd_90": {
-   "min": 0.012336,
-   "max": 0.017973
+   "min": 0.01259,
+   "max": 0.017924
   },
   "classe": {
-   "da_pd": 2,
-   "finale": 6,
-   "n_classi": 6,
+   "da_pd": "2",
+   "finale": "6b",
+   "n_classi": 7,
    "override": "patrimonio_netto_negativo"
   },
   "patrimonio_netto_negativo": true,
   "indicatori_mancanti": 0,
   "segmento": {
-   "n_pratiche": 7552,
-   "pd_media": 0.026564,
-   "pd_mediana": 0.02021,
-   "percentile_pd": 40.7
+   "n_pratiche": 7808,
+   "pd_media": 0.026922,
+   "pd_mediana": 0.020162,
+   "percentile_pd": 41.1
   },
   "portafoglio": {
-   "n_pratiche": 57014,
-   "pd_media": 0.033275,
-   "tasso_default_osservato": 0.02687,
-   "percentile_pd": 38.8
+   "n_pratiche": 58873,
+   "pd_media": 0.033277,
+   "tasso_default_osservato": 0.026911,
+   "percentile_pd": 39.3
   },
   "storico": {
    "anni": [
@@ -176,14 +177,14 @@
     2023
    ],
    "pd": [
-    0.036366,
-    0.017368,
-    0.015119
+    0.035224,
+    null,
+    0.015219
    ],
    "classe": [
-    6,
-    6,
-    6
+    "6b",
+    null,
+    "6b"
    ],
    "patrimonio_netto_negativo": [
     true,
@@ -215,7 +216,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.19333
+    "mediana_segmento": 0.194486
    },
    "current_ratio": {
     "valori": [
@@ -241,7 +242,7 @@
      "net_cash",
      "net_cash"
     ],
-    "mediana_segmento": -0.416667
+    "mediana_segmento": -0.415888
    },
    "net_cash_su_ricavi": {
     "valori": [
@@ -254,7 +255,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.02924
+    "mediana_segmento": 0.02906
    },
    "interest_coverage": {
     "valori": [
@@ -267,7 +268,7 @@
      "no_financial_charges",
      "no_financial_charges"
     ],
-    "mediana_segmento": 8.769231
+    "mediana_segmento": 8.748016
    },
    "roa": {
     "valori": [
@@ -280,7 +281,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.052242
+    "mediana_segmento": 0.052334
    },
    "ebitda_margin": {
     "valori": [
@@ -293,7 +294,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.080105
+    "mediana_segmento": 0.080244
    }
   }
  },
@@ -305,12 +306,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.024793,
-   "mediana_segmento": 0.085848,
-   "percentile_portafoglio": 19.3,
+   "mediana_segmento": 0.085683,
+   "percentile_portafoglio": 19.4,
    "sottoindice": {
-    "pd": 0.043246,
-    "pd_media_segmento": 0.02873,
-    "percentile_rischio": 76.1,
+    "pd": 0.043147,
+    "pd_media_segmento": 0.028846,
+    "percentile_rischio": 75.7,
     "classe": 4
    },
    "storico": {
@@ -333,11 +334,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": false,
    "valore": 0.028071,
-   "mediana_segmento": 0.006718,
+   "mediana_segmento": 0.006158,
    "percentile_portafoglio": 53.3,
    "sottoindice": {
-    "pd": 0.023611,
-    "pd_media_segmento": 0.026849,
+    "pd": 0.023743,
+    "pd_media_segmento": 0.026859,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -361,12 +362,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.049587,
-   "mediana_segmento": 0.031205,
-   "percentile_portafoglio": 71.4,
+   "mediana_segmento": 0.031094,
+   "percentile_portafoglio": 71.3,
    "sottoindice": {
-    "pd": 0.018646,
-    "pd_media_segmento": 0.025952,
-    "percentile_rischio": 28.6,
+    "pd": 0.018726,
+    "pd_media_segmento": 0.025998,
+    "percentile_rischio": 27.3,
     "classe": 2
    },
    "storico": {
@@ -392,9 +393,9 @@
    "mediana_segmento": 1.114655,
    "percentile_portafoglio": 5.6,
    "sottoindice": {
-    "pd": 0.034038,
-    "pd_media_segmento": 0.027836,
-    "percentile_rischio": 94.0,
+    "pd": 0.034645,
+    "pd_media_segmento": 0.027848,
+    "percentile_rischio": 93.6,
     "classe": 5
    },
    "storico": {
@@ -417,11 +418,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.088925,
-   "mediana_segmento": 0.032401,
-   "percentile_portafoglio": 55.4,
+   "mediana_segmento": 0.031956,
+   "percentile_portafoglio": 55.5,
    "sottoindice": {
-    "pd": 0.022234,
-    "pd_media_segmento": 0.026478,
+    "pd": 0.022122,
+    "pd_media_segmento": 0.026525,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -433,7 +434,7 @@
     ],
     "valori": [
      0.040336,
-     -0.188824,
+     null,
      0.088925
     ]
    }
@@ -445,12 +446,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.076269,
-   "mediana_segmento": 0.242563,
-   "percentile_portafoglio": 11.3,
+   "mediana_segmento": 0.240915,
+   "percentile_portafoglio": 11.5,
    "sottoindice": {
-    "pd": 0.015087,
-    "pd_media_segmento": 0.028578,
-    "percentile_rischio": 9.2,
+    "pd": 0.015072,
+    "pd_media_segmento": 0.028625,
+    "percentile_rischio": 9.4,
     "classe": 1
    },
    "storico": {
@@ -461,7 +462,7 @@
     ],
     "valori": [
      0.500722,
-     0.01109,
+     null,
      0.076269
     ]
    }
@@ -473,12 +474,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.222222,
-   "mediana_segmento": 0.324324,
+   "mediana_segmento": 0.324733,
    "percentile_portafoglio": 23.9,
    "sottoindice": {
-    "pd": 0.03121,
-    "pd_media_segmento": 0.027065,
-    "percentile_rischio": 63.8,
+    "pd": 0.031017,
+    "pd_media_segmento": 0.027088,
+    "percentile_rischio": 63.5,
     "classe": 3
    },
    "storico": {
@@ -501,12 +502,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.719008,
-   "mediana_segmento": 0.519165,
+   "mediana_segmento": 0.518519,
    "percentile_portafoglio": 77.5,
    "sottoindice": {
-    "pd": 0.029776,
-    "pd_media_segmento": 0.027779,
-    "percentile_rischio": 77.1,
+    "pd": 0.030559,
+    "pd_media_segmento": 0.027842,
+    "percentile_rischio": 77.3,
     "classe": 4
    },
    "storico": {
@@ -529,11 +530,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": -0.049738,
-   "mediana_segmento": 0.129683,
-   "percentile_portafoglio": 17.0,
+   "mediana_segmento": 0.127527,
+   "percentile_portafoglio": 17.3,
    "sottoindice": {
-    "pd": 0.018406,
-    "pd_media_segmento": 0.027494,
+    "pd": 0.018343,
+    "pd_media_segmento": 0.027512,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -557,11 +558,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": false,
    "valore": 0.010221,
-   "mediana_segmento": 0.006672,
+   "mediana_segmento": 0.006817,
    "percentile_portafoglio": 51.4,
    "sottoindice": {
-    "pd": 0.024195,
-    "pd_media_segmento": 0.027093,
+    "pd": 0.024278,
+    "pd_media_segmento": 0.027095,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -573,7 +574,7 @@
     ],
     "valori": [
      0.000212,
-     0.032891,
+     null,
      0.010221
     ]
    }
@@ -585,12 +586,12 @@
    "mostrato_in_dashboard": false,
    "mostra_componenti": false,
    "valore": 22.134435,
-   "mediana_segmento": 9.509888,
-   "percentile_portafoglio": 81.1,
+   "mediana_segmento": 9.504915,
+   "percentile_portafoglio": 81.2,
    "sottoindice": {
-    "pd": 0.0117,
-    "pd_media_segmento": 0.029811,
-    "percentile_rischio": 17.7,
+    "pd": 0.01114,
+    "pd_media_segmento": 0.030083,
+    "percentile_rischio": 17.6,
     "classe": 1
    },
    "storico": null

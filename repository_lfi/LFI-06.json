@@ -1,16 +1,16 @@
 {
  "id_bp": 4715690,
- "codice_fiscale": "44253439995",
- "data_richiesta": "12-APR-25 09.02.11.297784 AM",
- "data_inizio_attivita": "2017-12-25",
- "data_atto_costitutivo": "2016-07-17",
+ "codice_fiscale": "08445021218",
+ "data_richiesta": "28-APR-25 05.39.29.862000 PM",
+ "data_inizio_attivita": null,
+ "data_atto_costitutivo": "2016-08-03",
  "data_iscrizione_cciaa": "2016-08-04",
- "data_inizio_stato_attivita": "2017-12-25",
- "ateco_cerved": "9602",
- "ateco": "9602",
- "ateco_bo": "960",
- "ateco_i": null,
- "ateco_p": "9602",
+ "data_inizio_stato_attivita": "2016-09-26",
+ "ateco_cerved": "960202",
+ "ateco": "960202",
+ "ateco_bo": "960202",
+ "ateco_i": "960202",
+ "ateco_p": null,
  "bilanci": [
   {
    "data_bilancio": "31/12/2021",
@@ -90,7 +90,7 @@
   "nota": ""
  },
  "anagrafica": {
-  "ragione_sociale": "Centro Benessere Tivenna S.r.l.",
+  "ragione_sociale": "EPIL POINT ITALIA S.R.L.",
   "macro_settore": "Social, Cultural & Recreational Services",
   "classe_dimensionale": "Revenue above EUR 5M",
   "segmento": {
@@ -100,40 +100,41 @@
   "eta_azienda_anni": 8.735938
  },
  "rapporto_leasys": {
-  "cliente_dal": "2019-09-07",
-  "stato_plafond": "Active",
-  "scadenza_plafond": "2026-03-03",
-  "esposizione_in_essere": 279111.0,
-  "plafond_concesso": 410000.0,
-  "plafond_in_valutazione": 117000.0,
-  "fascia_scaduto": "1-30 days",
-  "canoni_scaduti": 1714.0,
-  "oneri_accessori_scaduti": 80.0,
-  "perdita_fiscale": 0.0,
-  "deposito_cauzionale": 0.0,
-  "rifiuti_precedenti": "No",
-  "garanzie": "None",
-  "piani_di_rientro": "None"
+  "cliente_dal": null,
+  "stato_plafond": null,
+  "scadenza_plafond": null,
+  "esposizione_in_essere": null,
+  "plafond_concesso": null,
+  "plafond_in_valutazione": null,
+  "fascia_scaduto": null,
+  "canoni_scaduti": null,
+  "oneri_accessori_scaduti": null,
+  "perdita_fiscale": null,
+  "deposito_cauzionale": null,
+  "rifiuti_precedenti": null,
+  "garanzie": null,
+  "piani_di_rientro": null
  },
  "flotta": {
-  "contratti_attivi": 16,
-  "veicoli_in_pipeline": 0,
-  "impegno_mensile": "€ 10,690 current + € 3,030 new request (4 vehicles) = € 13,720",
-  "canone_mensile_attuale": 10690.0,
-  "canone_mensile_nuovo": 3030.0,
-  "sinistri": "2 claims in the last 24 months",
-  "servizi": "6 with fire & theft / road tax · 11 with maintenance & tyres",
-  "riacquisto": "3 vehicles (Stellantis brands)"
+  "contratti_attivi": null,
+  "veicoli_in_pipeline": null,
+  "impegno_mensile": null,
+  "canone_mensile_attuale": null,
+  "canone_mensile_nuovo": null,
+  "sinistri": null,
+  "servizi": null,
+  "riacquisto": null
  },
  "modello": {
   "nome": "Leasys Financial Index (LFI)",
   "versione": "Run O · fixed core",
   "tagli_classi_lfi_pd": [
-   0.006187781657340546,
-   0.015126294306543511,
-   0.03135440708411206,
-   0.051596325904445246,
-   0.08868207243027773
+   0.005418700438648956,
+   0.015403749052786988,
+   0.028615732127552924,
+   0.05183087153966093,
+   0.0865149966552906,
+   0.1404307639020278
   ],
   "tagli_classi_indicatori_percentile": [
    20,
@@ -144,30 +145,30 @@
   "override": "patrimonio netto negativo -> classe massima"
  },
  "risultato_lfi": {
-  "pd": 0.017151,
+  "pd": 0.017088,
   "banda_pd_90": {
-   "min": 0.013557,
-   "max": 0.020836
+   "min": 0.01334,
+   "max": 0.021144
   },
   "classe": {
-   "da_pd": 3,
-   "finale": 3,
-   "n_classi": 6,
+   "da_pd": "3",
+   "finale": "3",
+   "n_classi": 7,
    "override": null
   },
   "patrimonio_netto_negativo": false,
   "indicatori_mancanti": 0,
   "segmento": {
-   "n_pratiche": 2863,
-   "pd_media": 0.028864,
-   "pd_mediana": 0.021973,
-   "percentile_pd": 43.6
+   "n_pratiche": 2983,
+   "pd_media": 0.028282,
+   "pd_mediana": 0.020947,
+   "percentile_pd": 44.4
   },
   "portafoglio": {
-   "n_pratiche": 57014,
-   "pd_media": 0.033275,
-   "tasso_default_osservato": 0.02687,
-   "percentile_pd": 41.5
+   "n_pratiche": 58873,
+   "pd_media": 0.033277,
+   "tasso_default_osservato": 0.026911,
+   "percentile_pd": 41.7
   },
   "storico": {
    "anni": [
@@ -176,14 +177,14 @@
     2023
    ],
    "pd": [
-    0.0217,
-    0.016366,
-    0.017151
+    0.021981,
+    0.016855,
+    0.017088
    ],
    "classe": [
-    3,
-    3,
-    3
+    "3",
+    "3",
+    "3"
    ],
    "patrimonio_netto_negativo": [
     false,
@@ -215,7 +216,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.218771
+    "mediana_segmento": 0.217679
    },
    "current_ratio": {
     "valori": [
@@ -228,7 +229,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 1.288861
+    "mediana_segmento": 1.28869
    },
    "nfp_su_ebit": {
     "valori": [
@@ -254,7 +255,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.076923
+    "mediana_segmento": 0.077922
    },
    "interest_coverage": {
     "valori": [
@@ -267,7 +268,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 8.756098
+    "mediana_segmento": 8.714286
    },
    "roa": {
     "valori": [
@@ -280,7 +281,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.052202
+    "mediana_segmento": 0.052326
    },
    "ebitda_margin": {
     "valori": [
@@ -293,7 +294,7 @@
      "ok",
      "ok"
     ],
-    "mediana_segmento": 0.08311
+    "mediana_segmento": 0.082811
    }
   }
  },
@@ -305,12 +306,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.18118,
-   "mediana_segmento": 0.142722,
+   "mediana_segmento": 0.142857,
    "percentile_portafoglio": 67.5,
    "sottoindice": {
-    "pd": 0.018493,
-    "pd_media_segmento": 0.024971,
-    "percentile_rischio": 29.7,
+    "pd": 0.018808,
+    "pd_media_segmento": 0.024977,
+    "percentile_rischio": 29.3,
     "classe": 2
    },
    "storico": {
@@ -333,12 +334,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": false,
    "valore": 0.211829,
-   "mediana_segmento": 0.008686,
-   "percentile_portafoglio": 75.3,
+   "mediana_segmento": 0.008401,
+   "percentile_portafoglio": 75.2,
    "sottoindice": {
-    "pd": 0.027717,
-    "pd_media_segmento": 0.028032,
-    "percentile_rischio": 73.3,
+    "pd": 0.027276,
+    "pd_media_segmento": 0.02809,
+    "percentile_rischio": 73.7,
     "classe": 3
    },
    "storico": {
@@ -361,12 +362,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.034832,
-   "mediana_segmento": 0.028638,
+   "mediana_segmento": 0.028539,
    "percentile_portafoglio": 61.3,
    "sottoindice": {
-    "pd": 0.018646,
-    "pd_media_segmento": 0.027574,
-    "percentile_rischio": 28.7,
+    "pd": 0.018726,
+    "pd_media_segmento": 0.027685,
+    "percentile_rischio": 27.3,
     "classe": 2
    },
    "storico": {
@@ -389,11 +390,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 1.625162,
-   "mediana_segmento": 1.132704,
-   "percentile_portafoglio": 67.3,
+   "mediana_segmento": 1.135321,
+   "percentile_portafoglio": 67.2,
    "sottoindice": {
-    "pd": 0.025501,
-    "pd_media_segmento": 0.028133,
+    "pd": 0.025552,
+    "pd_media_segmento": 0.028154,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -417,11 +418,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.775462,
-   "mediana_segmento": 0.050485,
+   "mediana_segmento": 0.050235,
    "percentile_portafoglio": 87.3,
    "sottoindice": {
-    "pd": 0.022234,
-    "pd_media_segmento": 0.027472,
+    "pd": 0.022122,
+    "pd_media_segmento": 0.02747,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -445,12 +446,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.693446,
-   "mediana_segmento": 0.269713,
+   "mediana_segmento": 0.26897,
    "percentile_portafoglio": 86.0,
    "sottoindice": {
-    "pd": 0.05077,
-    "pd_media_segmento": 0.030546,
-    "percentile_rischio": 82.9,
+    "pd": 0.051885,
+    "pd_media_segmento": 0.030548,
+    "percentile_rischio": 83.4,
     "classe": 4
    },
    "storico": {
@@ -473,12 +474,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.643275,
-   "mediana_segmento": 0.296296,
+   "mediana_segmento": 0.298405,
    "percentile_portafoglio": 86.9,
    "sottoindice": {
-    "pd": 0.021345,
-    "pd_media_segmento": 0.028516,
-    "percentile_rischio": 6.5,
+    "pd": 0.021449,
+    "pd_media_segmento": 0.028471,
+    "percentile_rischio": 6.4,
     "classe": 1
    },
    "storico": {
@@ -501,11 +502,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.22745,
-   "mediana_segmento": 0.464677,
+   "mediana_segmento": 0.464027,
    "percentile_portafoglio": 11.8,
    "sottoindice": {
-    "pd": 0.022688,
-    "pd_media_segmento": 0.027626,
+    "pd": 0.02284,
+    "pd_media_segmento": 0.027768,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -529,12 +530,12 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": true,
    "valore": 0.496887,
-   "mediana_segmento": 0.122222,
-   "percentile_portafoglio": 80.0,
+   "mediana_segmento": 0.122329,
+   "percentile_portafoglio": 80.1,
    "sottoindice": {
-    "pd": 0.043196,
-    "pd_media_segmento": 0.028109,
-    "percentile_rischio": 78.6,
+    "pd": 0.043436,
+    "pd_media_segmento": 0.028288,
+    "percentile_rischio": 78.3,
     "classe": 4
    },
    "storico": {
@@ -557,11 +558,11 @@
    "mostrato_in_dashboard": true,
    "mostra_componenti": false,
    "valore": 0.136785,
-   "mediana_segmento": 0.011334,
+   "mediana_segmento": 0.011247,
    "percentile_portafoglio": 85.1,
    "sottoindice": {
-    "pd": 0.024195,
-    "pd_media_segmento": 0.028524,
+    "pd": 0.024278,
+    "pd_media_segmento": 0.028474,
     "percentile_rischio": 0.0,
     "classe": 1
    },
@@ -585,11 +586,11 @@
    "mostrato_in_dashboard": false,
    "mostra_componenti": false,
    "valore": 8.735938,
-   "mediana_segmento": 8.864057,
-   "percentile_portafoglio": 45.6,
+   "mediana_segmento": 8.86134,
+   "percentile_portafoglio": 45.7,
    "sottoindice": {
-    "pd": 0.033188,
-    "pd_media_segmento": 0.030673,
+    "pd": 0.033404,
+    "pd_media_segmento": 0.031024,
     "percentile_rischio": 51.7,
     "classe": 3
    },
